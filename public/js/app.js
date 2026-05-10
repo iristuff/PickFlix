@@ -1,4 +1,7 @@
 /* PickFlix shared frontend utilities (vanilla JS) */
+// Written by: Tommy Nguyen
+// Tested by: Tommy Nguyen
+// Debugged by: Tommy Nguyen
 (() => {
   function resetBodyNavStyles() {
     if (!document.body) return;

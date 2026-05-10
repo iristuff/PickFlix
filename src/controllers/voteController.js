@@ -1,3 +1,6 @@
+// Written by: Raiyan Rashid
+// Tested by: Iris Le
+// Debugged by: Iris Le, Raiyan Rashid
 const Vote = require('../models/Vote');
 const Session = require('../models/Session');
 

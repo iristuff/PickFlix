@@ -1,13 +1,6 @@
-/**
- * User model (MongoDB) for app-specific profile data.
- *
- * Important concept:
- * - Firebase Auth is your "identity provider" (handles passwords, login, etc.)
- * - MongoDB stores your app's user profile data (username, session history, etc.)
- *
- * We link them using:
- * - uid: the Firebase user id (unique per Firebase project)
- */
+// Written by: Iris Le
+// Tested by: Iris Le
+// Debugged by: Iris Le
 
 const mongoose = require("mongoose");
 

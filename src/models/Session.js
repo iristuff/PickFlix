@@ -1,3 +1,6 @@
+// Written by: Iris Le
+// Tested by: Iris Le
+// Debugged by: Iris Le
 const mongoose = require('mongoose');
 
 //blueprint for a movie session in the session pool

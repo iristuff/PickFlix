@@ -1,3 +1,6 @@
+// Written by: Iris Le
+// Tested by: Iris Le
+// Debugged by: Iris Le, Chris Yang
 const Session = require('../models/Session');
 
 // Generate a random 6 character code

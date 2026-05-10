@@ -1,3 +1,7 @@
+// Written by: Chris Yang
+// Tested by: Chris Yang
+// Debugged by: Chris Yang
+
 const axios = require('axios');
 const Session = require('../models/Session');
 

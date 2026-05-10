@@ -1,3 +1,6 @@
+// Written by: Iris Le
+// Tested by: Iris Le
+// Debugged by: Iris Le
 /**
  * Auth controller:
  * - syncUser: create/find the MongoDB profile for a Firebase user.

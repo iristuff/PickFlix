@@ -1,21 +1,6 @@
-/**
- * Firebase Admin authentication middleware (server-side).
- *
- * Why this file exists:
- * - The frontend (Firebase Auth) signs users in and can produce an ID token.
- * - The backend should NOT trust "uid" coming from the client.
- * - Instead, the backend verifies the Firebase ID token using the Admin SDK.
- *
- * What you need to provide:
- * - A Firebase service account so the server can verify tokens.
- *
- * Recommended env var options (pick one):
- * - FIREBASE_SERVICE_ACCOUNT_JSON: the full JSON service account contents
- * - FIREBASE_SERVICE_ACCOUNT_BASE64: base64-encoded JSON service account
- *
- * Example (macOS zsh) using JSON directly:
- * export FIREBASE_SERVICE_ACCOUNT_JSON='{"type":"service_account", ... }'
- */
+// Written by: Iris Le
+// Tested by: Iris Le
+// Debugged by: Iris Le
 
 const admin = require("firebase-admin");
 
