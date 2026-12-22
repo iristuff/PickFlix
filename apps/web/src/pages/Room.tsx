@@ -1,0 +1,232 @@
+import { DisplayNameSchema, RoomCodeSchema } from "@pickflix/shared";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Ticket } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { Empty, Reel } from "../components/bits";
+import { Marquee } from "../components/Marquee";
+import { toast } from "../components/Toasts";
+import { api, ApiError, errorMessage } from "../lib/api";
+import { meKey, useGuestSignIn, useMe } from "../lib/session";
+import { useRoomSocket } from "../lib/useRoomSocket";
+import { ReactionDock, ReactionLayer } from "../room/bits";
+import { RoomProvider } from "../room/context";
+import { Lobby } from "../room/Lobby";
+import { MovieSheet } from "../room/MovieSheet";
+import { Reveal } from "../room/Reveal";
+import { Swipe } from "../room/Swipe";
+import { Vote } from "../room/Vote";
+
+function Centered({ children }: { children: React.ReactNode }) {
+  return <div className="page gate">{children}</div>;
+}
+
+function Loading({ text = "Threading the projector…" }: { text?: string }) {
+  return (
+    <Centered>
+      <div className="gate__loading" role="status">
+        <Reel className="gate__reel" />
+        <p className="hint">{text}</p>
+      </div>
+    </Centered>
+  );
+}
+
+function Dead({ title, body }: { title: string; body: string }) {
+  return (
+    <Centered>
+      <Empty title={title}>
+        <p>{body}</p>
+        <Link to="/" className="btn btn--butter">
+          Start or join another room
+        </Link>
+      </Empty>
+    </Centered>
+  );
+}
+
+/** Pre-join: pick a name if needed, peek at the room, join. */
+function JoinGate({ code, onJoined }: { code: string; onJoined: () => void }) {
+  const me = useMe();
+  const user = me.data ?? null;
+  const signIn = useGuestSignIn();
+  const preview = useQuery({ queryKey: ["preview", code], queryFn: () => api.preview(code), retry: false });
+  const [name, setName] = useState(user?.name ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [autoTried, setAutoTried] = useState(false);
+
+  useEffect(() => {
+    if (user && !name) setName(user.name);
+  }, [user, name]);
+
+  const join = useCallback(
+    async (displayName?: string) => {
+      setBusy(true);
+      setError(null);
+      try {
+        if (!user) {
+          const parsed = DisplayNameSchema.safeParse(displayName ?? "");
+          if (!parsed.success) {
+            setError(parsed.error.issues[0]?.message ?? "Pick a name");
+            return;
+          }
+          await signIn.mutateAsync(parsed.data);
+        }
+        const body = displayName && user && displayName.trim() !== user.name ? { name: displayName.trim() } : {};
+        await api.join(code, body);
+        onJoined();
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 409) setError("Someone in this room already has that name. Try another?");
+        else setError(errorMessage(err));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [user, signIn, code, onJoined],
+  );
+
+  // Already a member (refresh / came back): rejoin silently.
+  useEffect(() => {
+    if (!autoTried && user && preview.data?.room.isMember) {
+      setAutoTried(true);
+      void join();
+    }
+  }, [autoTried, user, preview.data, join]);
+
+  if (me.isLoading || preview.isLoading) return <Loading />;
+  if (preview.isError) {
+    const err = preview.error;
+    if (err instanceof ApiError && err.status === 404)
+      return <Dead title="No room with that code" body={`Double-check ${code}. Codes are 6 letters & numbers.`} />;
+    return <Dead title="Couldn't load the room" body={errorMessage(err)} />;
+  }
+  const p = preview.data!.room;
+  if (p.isMember && user) return <Loading text="Getting your seat back…" />;
+  if (!p.canJoin)
+    return <Dead title="This one already started" body={`${p.hostName}'s room is past the lobby, so the doors are shut. Ask for a rematch link!`} />;
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void join(name);
+  };
+
+  return (
+    <Centered>
+      <div className="gate__card">
+        <Marquee size="md" label={`${p.hostName}'s room`} text={code} sub={`${p.memberCount} in the lobby`} />
+        <form className="gate__form panel" onSubmit={onSubmit}>
+          <h1 className="section-title">You're invited!</h1>
+          <label className="field">
+            <span>{user ? "Your name in this room" : "What should the crew call you?"}</span>
+            <input
+              className="input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={24}
+              placeholder="e.g. Sam"
+              autoComplete="nickname"
+              autoFocus
+              aria-invalid={!!error}
+            />
+          </label>
+          {error ? <p className="field-error">{error}</p> : null}
+          <button className="btn btn--primary btn--lg btn--block" disabled={busy}>
+            <Ticket aria-hidden="true" /> {busy ? "Grabbing a seat…" : "Join the room"}
+          </button>
+        </form>
+      </div>
+    </Centered>
+  );
+}
+
+function LiveRoom({ code, onLostMembership }: { code: string; onLostMembership: () => void }) {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [movie, setMovie] = useState<number | null>(null);
+  const onRematch = useCallback(
+    (next: string) => {
+      toast("Rematch! Hopping you into the new room.");
+      navigate(`/r/${next}`);
+    },
+    [navigate],
+  );
+  const { room, status, reactions, send, applySnapshot, setRoom } = useRoomSocket({ code, enabled: true, onRematch });
+
+  // First paint over HTTP while the socket warms up.
+  useEffect(() => {
+    let live = true;
+    api
+      .room(code)
+      .then((r) => live && setRoom((cur) => cur ?? r.room))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [code, setRoom]);
+
+  useEffect(() => {
+    if (status === "not-member") onLostMembership();
+    if (status === "unauthenticated") void qc.invalidateQueries({ queryKey: meKey });
+  }, [status, onLostMembership, qc]);
+
+  // Each phase is a new scene: start it from the top.
+  const phase = room?.status;
+  useEffect(() => {
+    if (phase) window.scrollTo({ top: 0 });
+  }, [phase]);
+
+  useEffect(() => {
+    if (room) document.title = `${room.settings.name} · PickFlix`;
+    return () => {
+      document.title = "PickFlix · pick a movie together";
+    };
+  }, [room]);
+
+  if (status === "kicked") return <Dead title="You got bounced" body="The host removed you from this room. No hard feelings, probably." />;
+  if (status === "not-found") return <Dead title="This room is gone" body="It may have expired. Start a fresh one!" />;
+  if (status === "unauthenticated") return <Loading text="Checking your ticket…" />;
+  if (!room) return <Loading />;
+
+  return (
+    <RoomProvider room={room} send={send} applySnapshot={applySnapshot} openMovie={setMovie}>
+      <div className={`page room room--${room.status}`}>
+        {status === "reconnecting" ? (
+          <p className="reconnect" role="status">
+            <Reel /> Reconnecting…
+          </p>
+        ) : null}
+        {room.status === "lobby" ? <Lobby /> : null}
+        {room.status === "swiping" ? <Swipe /> : null}
+        {room.status === "voting" ? <Vote /> : null}
+        {room.status === "done" ? <Reveal /> : null}
+      </div>
+      <ReactionLayer reactions={reactions} />
+      <ReactionDock />
+      <MovieSheet tmdbId={movie} onClose={() => setMovie(null)} />
+    </RoomProvider>
+  );
+}
+
+export function RoomPage() {
+  const params = useParams();
+  const parsed = RoomCodeSchema.safeParse(params.code ?? "");
+  const code = parsed.success ? parsed.data : null;
+  const me = useMe();
+  const [joined, setJoined] = useState(false);
+  const qc = useQueryClient();
+
+  // A different room (e.g. rematch) starts over at the gate, which rejoins members silently.
+  useEffect(() => setJoined(false), [code]);
+
+  const onJoined = useCallback(() => setJoined(true), []);
+  const onLost = useCallback(() => {
+    setJoined(false);
+    void qc.invalidateQueries({ queryKey: ["preview", code] });
+  }, [qc, code]);
+
+  if (!code) return <Dead title="That code looks off" body="Room codes are 6 letters & numbers, like K7QX2M." />;
+  if (me.isLoading) return <Loading />;
+  if (!joined || !me.data) return <JoinGate code={code} onJoined={onJoined} />;
+  return <LiveRoom key={code} code={code} onLostMembership={onLost} />;
+}

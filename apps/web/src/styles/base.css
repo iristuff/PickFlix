@@ -1,0 +1,194 @@
+/* ------------------------------------------------------------------
+   PickFlix · Snack Bar
+   A concession-stand marquee: licorice ground, popcorn-stripe frames,
+   butter-yellow lit panels, sticker chips in candy colours.
+   ------------------------------------------------------------------ */
+:root {
+  /* ground + surfaces (licorice) */
+  --ink: #1c1013;
+  --ink-2: #251518;
+  --ink-3: #321f23;
+  --line: #43302f;
+  --line-soft: #3a2a2e;
+
+  /* text */
+  --cream: #fff7ec;
+  --muted: #d7c3b8;
+  --faint: #a8938c;
+
+  /* candy */
+  --cherry: #ff3b4e;
+  --cherry-press: #f02d45;
+  --cherry-deep: #a3122a;
+  --butter: #ffd84d;
+  --butter-deep: #c9a21b;
+  --bubblegum: #ff8fc7;
+  --soda: #3fa9f5;
+  --mint: #4be3a6;
+  --orange: #ff9a3c;
+
+  /* type */
+  --display: "Bowlby One", "Rubik Variable", system-ui, sans-serif;
+  --ui: "Rubik Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* scale (fluid between ~390 and ~1600) */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: clamp(1.125rem, 1rem + 0.4vw, 1.3rem);
+  --fs-xl: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+  --fs-2xl: clamp(1.9rem, 1.3rem + 2.2vw, 3.2rem);
+  --fs-3xl: clamp(2.4rem, 1.4rem + 4vw, 5.5rem);
+
+  /* space */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+  --gutter: clamp(16px, 3vw, 48px);
+  --maxw: 1520px;
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* sticker depth: a printed sticker sits on the page with a hard lip */
+  --lip: 0 3px 0 rgb(0 0 0 / 0.35);
+  --lift: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--line) var(--ink);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  line-height: 1.1;
+}
+p {
+  text-wrap: pretty;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--butter);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+}
+
+::selection {
+  background: var(--butter);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--butter);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 99px;
+  border: 2px solid var(--ink);
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.display {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

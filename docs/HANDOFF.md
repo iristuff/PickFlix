@@ -11,7 +11,7 @@ For the next Claude Code session (or a teammate) picking this up. Last updated 2
 |---|---|
 | `packages/shared` | ✅ Done. Contract types and Zod schemas, `countBorda`/`countRunoff`/`shortlistFromSwipes`, `funRoomName`/`rematchName`. 14 unit tests. |
 | `apps/server` | ✅ Done. Every endpoint in `docs/API.md`, WebSockets with presence, reactions and tickets, phase timers, magic links with guest→account merge, history and stats. 16 integration tests (real HTTP + WS against `pickflix_test`). Production build verified. Smoke-tested against real TMDB. |
-| `apps/web` | 🚧 Being built by a frontend agent using the impeccable skill. See `apps/web/HANDOFF.md` (the agent writes it) for its status. |
+| `apps/web` | ✅ Built in the Snack Bar design: home, live room through every phase, profile and crew pages. Verified end to end in two browsers (1440px laptop + 390px phone) against the live API. Typecheck and build pass. Details, design tokens and gaps: `apps/web/HANDOFF.md`. |
 | Deploy | 📝 Config written (`render.yaml`, README "Deploy"), never deployed. |
 
 ## Decisions the user made (don't relitigate)
@@ -40,9 +40,9 @@ For the next Claude Code session (or a teammate) picking this up. Last updated 2
 
 ## Next steps
 
-1. Finish/verify `apps/web` against the live API (two browser profiles: create → join → pool → swipe → vote → reveal → rematch). Check desktop (~1440/1024) and phone (~390) layouts.
-2. Run `npm test` and `npm run typecheck` at the root.
-3. Deploy: Neon → Render (Blueprint) → Vercel (root `apps/web`, `VITE_WS_ORIGIN`, real Render host in `apps/web/vercel.json`). Then test magic links with `RESEND_API_KEY` set.
+1. Have the user try it: `npm run dev`, then two browsers at http://localhost:5173.
+2. Web gaps: no web unit tests yet; main bundle ~620 kB (~200 kB gzipped), so code-split the room phases; touch drag-reorder on the ballot uses ↑/↓ buttons only; the impeccable final review and DESIGN.md weren't run.
+3. Deploy: Neon → Render (Blueprint) → Vercel (root `apps/web`, `VITE_WS_ORIGIN`, real Render host in `apps/web/vercel.json`). **`apps/web/vercel.json` has a placeholder Render host (`pickflix-api.onrender.com`): replace it with the real one.** Then test magic links with `RESEND_API_KEY` set.
 4. Ask the user before committing, merging `rebuild` into `main`, or pushing.
 
 ## Loose ends / notes

@@ -6,3 +6,6 @@ dist/
 .DS_Store
 .claude/
 *.log
+
+# Design tool scratch files
+.impeccable/
