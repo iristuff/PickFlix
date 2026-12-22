@@ -1,7 +1,7 @@
 import { DisplayNameSchema, RoomCodeSchema } from "@pickflix/shared";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Popcorn, Ticket } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { ArrowRight, Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Poster } from "../components/bits";
 import { Marquee } from "../components/Marquee";
@@ -10,11 +10,47 @@ import { api, errorMessage } from "../lib/api";
 import { useGuestSignIn, useMe } from "../lib/session";
 
 const STEPS = [
-  { title: "Pool it", body: "Everyone throws in picks. Search anything or steal from suggestions." },
-  { title: "Swipe it", body: "Big pool? Quick yes/no round to cut it down to a shortlist." },
-  { title: "Rank it", body: "Everyone ranks their top few. Fair math, zero arguing." },
-  { title: "Reveal it", body: "The sign spells out the winner. Hit play. Done." },
+  { title: "Add your picks", body: "Search for a film or grab a suggestion. The whole crew can add." },
+  { title: "Swipe if needed", body: "A quick yes or no trims a big pool down to a shortlist." },
+  { title: "Rank favorites", body: "Everyone ranks their top picks, in order." },
+  { title: "Reveal the winner", body: "See what won and where to watch it." },
 ];
+
+function HomeMarquee() {
+  const frame = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    const node = frame.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry?.isIntersecting ?? false));
+    const updateVisibility = () => setPageVisible(!document.hidden);
+    observer.observe(node);
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", updateVisibility);
+    };
+  }, []);
+
+  return (
+    <div className="home__sign">
+      <div ref={frame}>
+        <Marquee size="xl" headingId="home-title" text={["What are we", "watching?"]} lightsMoving={inView && pageVisible && !paused} />
+      </div>
+      <div className="home__sign-caption">
+        <p className="home__lede">Get the crew together, rank your picks, and see what wins.</p>
+        <button type="button" className="home__light-toggle" onClick={() => setPaused((value) => !value)}>
+          {paused ? <Play aria-hidden="true" size={14} /> : <Pause aria-hidden="true" size={14} />}
+          {paused ? "Resume lights" : "Pause lights"}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -92,14 +128,8 @@ export function HomePage() {
 
   return (
     <div className="page home">
-      <section className="home__hero">
-        <div className="home__sign">
-          <Marquee size="xl" label="Now picking" text="What are we watching" sub="Settled in two minutes. No arguing." />
-          <p className="home__lede">
-            Start a room, send the link, everyone pools their picks, ranks them, and the sign spells out the winner. Couch,
-            group chat, wherever.
-          </p>
-        </div>
+      <section className="home__hero" aria-labelledby="home-title">
+        <HomeMarquee />
 
         <div className="home__card panel">
           {user ? (
@@ -111,12 +141,12 @@ export function HomePage() {
             </p>
           ) : (
             <label className="field">
-              <span>What should the crew call you?</span>
+              <span>Your name</span>
               <input
                 className="input"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Maya"
+                placeholder="Maya"
                 maxLength={24}
                 autoComplete="nickname"
                 aria-invalid={!!nameError}
@@ -131,38 +161,30 @@ export function HomePage() {
           )}
 
           <button className="btn btn--primary btn--lg btn--block" onClick={onCreate} disabled={busy !== null}>
-            <Popcorn aria-hidden="true" />
             {busy === "create" ? "Setting up…" : "Start a room"}
           </button>
 
-          <div className="home__or" aria-hidden="true">
-            <hr className="tear" />
-            <span>got a code?</span>
-            <hr className="tear" />
-          </div>
-
           <form className="home__join" onSubmit={onJoin}>
-            <label className="sr-only" htmlFor="code">
-              Room code
+            <label className="field">
+              <span>Room code</span>
+              <input
+                className="input input--code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
+                placeholder="K7QX2M"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                inputMode="text"
+                aria-invalid={!!codeError}
+                aria-describedby={codeError ? "join-code-error" : undefined}
+              />
             </label>
-            <input
-              id="code"
-              className="input input--code"
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
-              placeholder="K7QX2M"
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              inputMode="text"
-              aria-invalid={!!codeError}
-            />
-            <button className="btn btn--butter btn--lg" disabled={busy !== null || code.length === 0}>
-              <Ticket aria-hidden="true" />
-              {busy === "join" ? "Joining…" : "Join"}
+            <button className="btn btn--ghost btn--lg" disabled={busy !== null || code.length === 0}>
+              {busy === "join" ? "Joining…" : "Join room"}
             </button>
+            {codeError ? <p id="join-code-error" className="field-error" role="alert">{codeError}</p> : null}
           </form>
-          {codeError ? <p className="field-error">{codeError}</p> : null}
         </div>
       </section>
 
@@ -189,14 +211,14 @@ export function HomePage() {
       ) : null}
 
       <section className="home__steps" aria-labelledby="steps-title">
-        <h2 id="steps-title" className="section-title">
+        <h2 id="steps-title" className="sr-only">
           How it goes
         </h2>
         <ol className="steps">
           {STEPS.map((s, i) => (
             <li key={s.title} className="step">
-              <span className={`sticker step__n tilt-${i % 4} candy-${["butter", "mint", "bubblegum", "soda"][i]}`}>
-                {i + 1}
+              <span className="step__n" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="display">{s.title}</h3>
               <p className="hint">{s.body}</p>

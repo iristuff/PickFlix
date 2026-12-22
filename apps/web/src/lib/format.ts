@@ -34,13 +34,12 @@ export function initials(name: string): string {
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
 }
 
-/** Stable candy colour per person, so Sam is always mint. */
-const CANDY = ["butter", "mint", "bubblegum", "soda", "cherry", "orange"] as const;
-export type Candy = (typeof CANDY)[number];
-export function candyFor(id: string): Candy {
+/** Use the same quiet accent for a person or a missing poster wherever it appears. */
+const TONES = ["brass", "rose", "paper", "plum"] as const;
+export function toneFor(id: string): (typeof TONES)[number] {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
-  return CANDY[Math.abs(h) % CANDY.length]!;
+  return TONES[Math.abs(h) % TONES.length]!;
 }
 
 export function relativeDay(iso: string): string {

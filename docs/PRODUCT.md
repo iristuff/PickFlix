@@ -24,4 +24,4 @@ Groups of 2–8 friends, couples, roommates and families. They're on phones on t
 
 ## Tone
 
-Playful, fun, a little Gen Z: a cinema / snack-bar mood. Short copy. Celebrate the winner. Never make anyone feel their pick "lost". Avoid the generic dark-purple-gradient streaming-clone look; it should feel like its own thing.
+Playful and concise, with the warmth of a neighborhood cinema. Keep the work of picking and voting easy to scan, and make the winner reveal feel like the projector coming on. Never make anyone feel their pick “lost”. The visual system is [The Screening Room](../apps/web/DESIGN.md).

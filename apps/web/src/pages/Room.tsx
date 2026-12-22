@@ -37,7 +37,7 @@ function Dead({ title, body }: { title: string; body: string }) {
     <Centered>
       <Empty title={title}>
         <p>{body}</p>
-        <Link to="/" className="btn btn--butter">
+        <Link to="/" className="btn btn--primary">
           Start or join another room
         </Link>
       </Empty>

@@ -1,35 +1,27 @@
 /* ------------------------------------------------------------------
-   PickFlix · Snack Bar
-   A concession-stand marquee: licorice ground, popcorn-stripe frames,
-   butter-yellow lit panels, sticker chips in candy colours.
+   PickFlix · The Screening Room
    ------------------------------------------------------------------ */
 :root {
-  /* ground + surfaces (licorice) */
-  --ink: #1c1013;
-  --ink-2: #251518;
-  --ink-3: #321f23;
-  --line: #43302f;
-  --line-soft: #3a2a2e;
+  --ink: #19171b;
+  --ink-2: #231d23;
+  --ink-3: #302630;
+  --velvet: #36232a;
+  --line: #7e6872;
+  --line-soft: #4a3b44;
 
   /* text */
-  --cream: #fff7ec;
-  --muted: #d7c3b8;
-  --faint: #a8938c;
+  --cream: #f5e9d3;
+  --muted: #d8c8c0;
+  --faint: #bcaaa8;
 
-  /* candy */
-  --cherry: #ff3b4e;
-  --cherry-press: #f02d45;
-  --cherry-deep: #a3122a;
-  --butter: #ffd84d;
-  --butter-deep: #c9a21b;
-  --bubblegum: #ff8fc7;
-  --soda: #3fa9f5;
-  --mint: #4be3a6;
-  --orange: #ff9a3c;
+  --brass: #d8ac69;
+  --brass-hover: #edc588;
+  --error: #ffb8ad;
+  --success: #b7cba7;
 
   /* type */
-  --display: "Bowlby One", "Rubik Variable", system-ui, sans-serif;
-  --ui: "Rubik Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Roboto Condensed Variable", "Roboto Variable", Roboto, Arial, sans-serif;
+  --ui: "Roboto Variable", Roboto, Arial, sans-serif;
 
   /* scale (fluid between ~390 and ~1600) */
   --fs-xs: 0.75rem;
@@ -53,16 +45,13 @@
   --maxw: 1520px;
 
   --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
+  --r-md: 8px;
+  --r-lg: 10px;
   --r-pill: 999px;
 
-  /* sticker depth: a printed sticker sits on the page with a hard lip */
-  --lip: 0 3px 0 rgb(0 0 0 / 0.35);
-  --lift: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  --lift: 0 16px 36px -14px rgb(10 5 9 / 0.72);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   color-scheme: dark;
 }
@@ -135,18 +124,18 @@ button:disabled {
 }
 
 a {
-  color: var(--butter);
+  color: var(--brass);
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1.5px;
 }
 
 ::selection {
-  background: var(--butter);
+  background: var(--brass);
   color: var(--ink);
 }
 
 :focus-visible {
-  outline: 3px solid var(--butter);
+  outline: 3px solid var(--brass-hover);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -178,8 +167,8 @@ a {
 
 .display {
   font-family: var(--display);
-  font-weight: 400;
-  letter-spacing: 0.005em;
+  font-weight: 750;
+  letter-spacing: -0.015em;
 }
 
 @media (prefers-reduced-motion: reduce) {

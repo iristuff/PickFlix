@@ -11,7 +11,6 @@ import { RoomHeader } from "./Header";
 import { methodBlurb } from "./Settings";
 
 const ORD = ["1st", "2nd", "3rd", "4th", "5th"];
-const RANK_CANDY = ["butter", "mint", "bubblegum", "soda", "orange"];
 
 export function Vote() {
   const { room, act, code, isHost, openMovie } = useRoom();
@@ -75,7 +74,7 @@ export function Vote() {
                   >
                     <Poster movie={m} />
                     {rank >= 0 ? (
-                      <span className={`cand__rank sticker candy-${RANK_CANDY[rank]} tilt-${rank % 4}`} aria-hidden="true">
+                      <span className="cand__rank rank-badge" aria-hidden="true">
                         {ORD[rank]}
                       </span>
                     ) : null}
@@ -111,7 +110,7 @@ export function Vote() {
                 if (!m) return null;
                 return (
                   <Reorder.Item key={id} value={id} className="ballot__item" dragListener={!reduce}>
-                    <span className={`ballot__ord sticker candy-${RANK_CANDY[i]}`}>{ORD[i]}</span>
+                    <span className="ballot__ord rank-badge">{ORD[i]}</span>
                     <Poster movie={m} size="w92" className="ballot__poster" />
                     <span className="ballot__title">{m.title}</span>
                     <span className="ballot__tools">

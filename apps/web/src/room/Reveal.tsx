@@ -1,71 +1,15 @@
 import { tmdbImage, type Movie, type RoomResults, type TieBreak } from "@pickflix/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Eye, Play, Repeat, Share2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { JustWatch, Poster, ProviderChips } from "../components/bits";
-import { Marquee } from "../components/Marquee";
 import { toast } from "../components/Toasts";
 import { api, errorMessage } from "../lib/api";
 import { movieMeta, plural } from "../lib/format";
 import { useRoom } from "./context";
 import { RoomName } from "./Header";
-
-/* ---------------- Confetti: popcorn & tickets ---------------- */
-function Kernel() {
-  return (
-    <svg viewBox="0 0 24 24" width="100%" height="100%">
-      <circle cx="9" cy="10" r="6" fill="#FFF7EC" />
-      <circle cx="15" cy="9" r="5.5" fill="#FFF7EC" />
-      <circle cx="12" cy="15" r="6" fill="#FFF7EC" />
-      <circle cx="13" cy="12" r="2.2" fill="#FFD84D" />
-    </svg>
-  );
-}
-function TicketBit({ color }: { color: string }) {
-  return (
-    <svg viewBox="0 0 30 18" width="100%" height="100%">
-      <path d="M2 2h26v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4z" fill={color} />
-      <path d="M20 3v12" stroke="#1C1013" strokeWidth="1.4" strokeDasharray="2 2" />
-    </svg>
-  );
-}
-
-function Confetti() {
-  const reduce = useReducedMotion();
-  const pieces = useMemo(
-    () =>
-      Array.from({ length: 34 }, (_, i) => ({
-        i,
-        left: (i * 53) % 100,
-        delay: (i % 9) * 0.12 + 0.9,
-        dur: 2.6 + ((i * 7) % 10) / 6,
-        size: 18 + ((i * 13) % 16),
-        spin: (i % 2 ? 1 : -1) * (180 + ((i * 31) % 240)),
-        kind: i % 3 === 0 ? "ticket" : "kernel",
-        color: ["#FF3B4E", "#FFD84D", "#4BE3A6", "#3FA9F5", "#FF8FC7"][i % 5]!,
-      })),
-    [],
-  );
-  if (reduce) return null;
-  return (
-    <div className="confetti" aria-hidden="true">
-      {pieces.map((p) => (
-        <motion.span
-          key={p.i}
-          className="confetti__bit"
-          style={{ left: `${p.left}%`, width: p.size, height: p.kind === "ticket" ? p.size * 0.6 : p.size }}
-          initial={{ y: -60, rotate: 0, opacity: 1 }}
-          animate={{ y: "105vh", rotate: p.spin, opacity: [1, 1, 0] }}
-          transition={{ delay: p.delay, duration: p.dur, ease: [0.2, 0.6, 0.4, 1] }}
-        >
-          {p.kind === "ticket" ? <TicketBit color={p.color} /> : <Kernel />}
-        </motion.span>
-      ))}
-    </div>
-  );
-}
 
 /* ---------------- How it won ---------------- */
 function tieBreakText(tb: TieBreak, winner: string, runnerUp?: string): string | null {
@@ -217,26 +161,16 @@ export function Reveal() {
     <div className="reveal">
       <section className="reveal__hero" aria-labelledby="winner-title">
         {backdrop ? <img className="reveal__backdrop" src={backdrop} alt="" /> : null}
-        <div className="reveal__scrim" />
-        <Confetti />
+        <div className="reveal__scrim" aria-hidden="true" />
         <div className="reveal__inner">
-          <div className="reveal__room">
-            <RoomName />
-          </div>
           <div className="reveal__stage">
-            <motion.div
-              className="reveal__poster"
-              initial={{ y: 40, rotate: -6, opacity: 0 }}
-              animate={{ y: 0, rotate: -3, opacity: 1 }}
-              transition={{ delay: 0.2, type: "spring", stiffness: 160, damping: 16 }}
-            >
-              <Poster movie={w} size="w500" eager />
-            </motion.div>
             <div className="reveal__text">
-              <h1 id="winner-title" className="sr-only">
-                The pick: {w.title}
-              </h1>
-              <Marquee size="xl" label="And the main character is…" text={w.title} spell delay={0.4} sub={movieMeta(w, { genres: 2 })} />
+              <div className="reveal__title-block">
+                <h1 id="winner-title" className="display reveal__title">
+                  <span className="sr-only">The winner: </span>{w.title}
+                </h1>
+                <p className="reveal__meta">{movieMeta(w, { genres: 2 })}</p>
+              </div>
               <div className="reveal__streams">
                 {entry.streamingOn.length ? (
                   <>
@@ -249,9 +183,9 @@ export function Reveal() {
               </div>
               <div className="reveal__actions">
                 <button className="btn btn--primary btn--lg" onClick={() => openMovie(w.tmdbId)}>
-                  <Play fill="currentColor" aria-hidden="true" /> Trailer & where to watch
+                  <Play fill="currentColor" aria-hidden="true" /> Where to watch & trailer
                 </button>
-                <button className={`btn ${watched ? "btn--butter" : "btn--ghost"}`} onClick={toggleWatched} aria-pressed={watched}>
+                <button className="btn btn--ghost reveal__watched" onClick={toggleWatched} aria-pressed={watched}>
                   {watched ? <Check aria-hidden="true" /> : <Eye aria-hidden="true" />}
                   {watched ? "Watched it" : "We watched it"}
                 </button>
@@ -261,9 +195,16 @@ export function Reveal() {
               </div>
               <JustWatch />
             </div>
+            <div className="reveal__poster">
+              <Poster movie={w} size="w500" eager />
+            </div>
           </div>
         </div>
       </section>
+
+      <div className="reveal__room">
+        <RoomName as="p" />
+      </div>
 
       <div className="reveal__details">
         <section className="panel reveal__block" aria-labelledby="count-title">
@@ -318,7 +259,7 @@ export function Reveal() {
             Run it back?
           </h2>
           {room.nextRoomCode ? (
-            <Link to={`/r/${room.nextRoomCode}`} className="btn btn--butter btn--lg btn--block">
+            <Link to={`/r/${room.nextRoomCode}`} className="btn btn--primary btn--lg btn--block">
               Go to the rematch <ArrowRight aria-hidden="true" />
             </Link>
           ) : isHost ? (

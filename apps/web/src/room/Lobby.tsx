@@ -4,13 +4,13 @@ import { Eye, Play, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { Poster, ProviderChips, JustWatch, Empty } from "../components/bits";
 import { api } from "../lib/api";
-import { candyFor, listNames, memberName, movieMeta, plural } from "../lib/format";
+import { listNames, memberName, movieMeta, plural } from "../lib/format";
 import { AddMovies } from "./AddMovies";
 import { useRoom } from "./context";
 import { Crew, RoomHeader } from "./Header";
 import { Settings, SettingsSummary } from "./Settings";
 
-function PoolCard({ entry, index }: { entry: PoolEntry; index: number }) {
+function PoolCard({ entry }: { entry: PoolEntry }) {
   const { room, isHost, act, code, openMovie } = useRoom();
   const m = entry.movie;
   const mine = entry.addedBy === room.me.userId;
@@ -21,10 +21,9 @@ function PoolCard({ entry, index }: { entry: PoolEntry; index: number }) {
     <motion.li
       className="poolcard"
       layout={!reduce}
-      initial={reduce ? false : { opacity: 0, scale: 0.9, rotate: index % 2 ? 2 : -2 }}
-      animate={{ opacity: 1, scale: 1, rotate: 0 }}
-      exit={{ opacity: 0, scale: 0.85 }}
-      transition={{ type: "spring", stiffness: 420, damping: 30 }}
+      initial={false}
+      exit={reduce ? undefined : { opacity: 0 }}
+      transition={{ duration: 0.18 }}
     >
       <button className="poolcard__hit" onClick={() => openMovie(m.tmdbId)} aria-label={`${m.title}: details and trailer`}>
         <Poster movie={m} />
@@ -32,9 +31,6 @@ function PoolCard({ entry, index }: { entry: PoolEntry; index: number }) {
           <Play size={16} fill="currentColor" />
         </span>
       </button>
-      <span className={`sticker poolcard__by candy-${candyFor(entry.addedBy)} tilt-${index % 4}`}>
-        {mine ? "your pick" : `${memberName(room, entry.addedBy)}'s pick`}
-      </span>
       {canRemove ? (
         <button
           className="poolcard__remove"
@@ -47,6 +43,7 @@ function PoolCard({ entry, index }: { entry: PoolEntry; index: number }) {
       <div className="poolcard__body">
         <h3 className="poolcard__title display">{m.title}</h3>
         <p className="poolcard__meta">{movieMeta(m, { genres: 2 })}</p>
+        <p className="poolcard__by">{mine ? "Your pick" : `Added by ${memberName(room, entry.addedBy)}`}</p>
         <div className="poolcard__chips">
           <ProviderChips providers={entry.streamingOn} max={3} />
           {seenBy.length ? (
@@ -100,7 +97,7 @@ export function Lobby() {
           {room.pool.length === 0 ? (
             <Empty title="Pool's empty. Feed it." icon={<Plus size={36} aria-hidden="true" />}>
               <p>Search for something or grab a suggestion. Everyone in the room can add.</p>
-              <button className="btn btn--butter tabs-mobile-only" onClick={() => setTab("add")}>
+              <button className="btn btn--primary tabs-mobile-only" onClick={() => setTab("add")}>
                 Add movies
               </button>
             </Empty>
@@ -108,8 +105,8 @@ export function Lobby() {
             <>
               <ul className="pool">
                 <AnimatePresence initial={false}>
-                  {room.pool.map((e, i) => (
-                    <PoolCard key={e.movie.tmdbId} entry={e} index={i} />
+                  {room.pool.map((e) => (
+                    <PoolCard key={e.movie.tmdbId} entry={e} />
                   ))}
                 </AnimatePresence>
               </ul>

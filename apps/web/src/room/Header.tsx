@@ -10,13 +10,13 @@ import { plural } from "../lib/format";
 import { useRoom } from "./context";
 
 const PHASE_LABEL = {
-  lobby: "Now picking · room code",
-  swiping: "Swipe round · room",
-  voting: "Voting's open · room",
-  done: "That's a wrap · room",
+  lobby: "Room code · Lobby",
+  swiping: "Room code · Swipe",
+  voting: "Room code · Vote",
+  done: "Room code · Results",
 } as const;
 
-export function RoomName() {
+export function RoomName({ as: Title = "h1" }: { as?: "h1" | "p" }) {
   const { room, isHost, act, code } = useRoom();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(room.settings.name);
@@ -62,11 +62,11 @@ export function RoomName() {
 
   return (
     <div className="roomname">
-      <h1 className="roomname__title display">{room.settings.name}</h1>
+      <Title className="roomname__title display">{room.settings.name}</Title>
       {isHost ? (
         <span className="roomname__tools">
           <button
-            className="sticker candy-soda tilt-3 roomname__reroll"
+            className="btn btn--ghost btn--sm"
             onClick={() => void save(funRoomName(host?.name ?? "Somebody"))}
             title="Roll a new name"
           >
@@ -124,8 +124,8 @@ export function Crew() {
         {plural(room.members.length, "person", "people")} in · {online} here now
       </p>
       <ul className="crew__list">
-        {room.members.map((m, i) => (
-          <li key={m.userId} className={`crew__member tilt-${i % 4}`} data-online={m.online}>
+        {room.members.map((m) => (
+          <li key={m.userId} className="crew__member" data-online={m.online}>
             <Avatar member={m} />
             <span className="crew__name">
               {m.userId === room.me.userId ? `${m.name} (you)` : m.name}

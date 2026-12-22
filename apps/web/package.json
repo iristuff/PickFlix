@@ -11,8 +11,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@fontsource-variable/rubik": "^5.3.1",
-    "@fontsource/bowlby-one": "^5.3.1",
+    "@fontsource-variable/roboto": "^5.3.1",
+    "@fontsource-variable/roboto-condensed": "^5.3.1",
     "@pickflix/shared": "*",
     "@tanstack/react-query": "^5.108.9",
     "lucide-react": "^1.94.0",

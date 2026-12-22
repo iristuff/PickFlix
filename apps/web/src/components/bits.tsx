@@ -1,7 +1,7 @@
 import { tmdbImage, type Member, type Movie, type Provider, type TmdbImageSize } from "@pickflix/shared";
 import { Check, Film } from "lucide-react";
 import { useState } from "react";
-import { candyFor, initials } from "../lib/format";
+import { initials, toneFor } from "../lib/format";
 
 export function Poster({
   movie,
@@ -17,7 +17,7 @@ export function Poster({
   const [failed, setFailed] = useState(false);
   const src = tmdbImage(movie.posterPath, size);
   return (
-    <div className={`poster candy-${candyFor(String(movie.tmdbId))} ${className}`}>
+    <div className={`poster tone-${toneFor(String(movie.tmdbId))} ${className}`}>
       {src && !failed ? (
         <img
           src={src}
@@ -46,7 +46,7 @@ export function Avatar({
 }) {
   return (
     <span
-      className={`avatar candy-${candyFor(member.userId)}`}
+      className={`avatar tone-${toneFor(member.userId)}`}
       data-online={member.online === false ? "false" : "true"}
       style={size ? { width: size, height: size, fontSize: size * 0.34 } : undefined}
       title={member.name}
@@ -103,10 +103,10 @@ export function Reel({ className }: { className?: string }) {
           cx={16 + 8 * Math.cos((a * Math.PI) / 180)}
           cy={16 + 8 * Math.sin((a * Math.PI) / 180)}
           r="3.4"
-          fill="var(--butter)"
+          fill="var(--brass)"
         />
       ))}
-      <circle cx="16" cy="16" r="2.2" fill="var(--butter)" />
+      <circle cx="16" cy="16" r="2.2" fill="var(--brass)" />
     </svg>
   );
 }

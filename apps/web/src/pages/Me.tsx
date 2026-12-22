@@ -78,7 +78,7 @@ function Profile() {
           <span>Display name</span>
           <input className="input" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
         </label>
-        <button className="btn btn--butter" disabled={update.isPending || name.trim() === user.name}>
+        <button className="btn btn--primary" disabled={update.isPending || name.trim() === user.name}>
           Save
         </button>
       </form>
@@ -224,7 +224,7 @@ function SaveHistory() {
                   autoComplete="email"
                 />
               </label>
-              <button className="btn btn--butter" disabled={send.isPending}>
+              <button className="btn btn--primary" disabled={send.isPending}>
                 <Mail aria-hidden="true" /> Send link
               </button>
             </form>
@@ -285,8 +285,8 @@ function Stats() {
         <div className="panel me__block">
           <h3 className="display">Usual crew</h3>
           <ul className="crew__list">
-            {s.crew.slice(0, 8).map((c, i) => (
-              <li key={c.name} className={`crew__member tilt-${i % 4}`}>
+            {s.crew.slice(0, 8).map((c) => (
+              <li key={c.name} className="crew__member">
                 <Avatar member={{ userId: c.name, name: c.name }} />
                 <span className="crew__name">{c.name}</span>
                 <span className="hint">×{c.count}</span>
@@ -373,7 +373,7 @@ function History() {
       ) : shown.length === 0 ? (
         <Empty title="No picks yet">
           <p>Finish a room and the winner shows up here.</p>
-          <Link to="/" className="btn btn--butter">
+          <Link to="/" className="btn btn--primary">
             Start a room
           </Link>
         </Empty>

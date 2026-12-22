@@ -17,7 +17,7 @@ function NotFound() {
     <div className="page">
       <Empty title="This reel is blank">
         <p>Nothing showing at this address.</p>
-        <Link to="/" className="btn btn--butter">
+        <Link to="/" className="btn btn--primary">
           Back to the lobby
         </Link>
       </Empty>

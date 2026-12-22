@@ -9,7 +9,7 @@ Pick a movie together, fast and fairly. One person opens a room, friends join wi
 | Language | TypeScript everywhere (npm workspaces) |
 | `packages/shared` | API/realtime contract (Zod + types), vote counting (ranked points and instant runoff), room-name generator |
 | `apps/server` | Hono on Node, WebSockets (`@hono/node-ws`), Postgres via Drizzle ORM, TMDB client with caching |
-| `apps/web` | React 19 + Vite + TanStack Query ("Snack Bar" marquee design) |
+| `apps/web` | React 19 + Vite + TanStack Query ([The Screening Room](apps/web/DESIGN.md)) |
 | Hosting (free tiers) | Vercel (web), Render (API), Neon (Postgres) |
 
 Docs: [product brief](docs/PRODUCT.md) · [API + realtime protocol](docs/API.md) · [handoff / status](docs/HANDOFF.md)

@@ -1,19 +1,16 @@
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useIsWaking } from "../lib/wake";
 import { useMe } from "../lib/session";
 import { Reel } from "./bits";
 import { Toasts } from "./Toasts";
-import { candyFor, initials } from "../lib/format";
+import { initials, toneFor } from "../lib/format";
 
 export function Wordmark() {
   return (
     <Link to="/" className="wordmark" aria-label="PickFlix home">
-      <svg viewBox="0 0 40 40" aria-hidden="true" className="wordmark__box">
-        <path d="M8 14h24l-3.5 22h-17z" fill="var(--cream)" />
-        <path d="M12.5 14h4.5l.8 22h-4.3zM23 14h4.5l-1.6 22h-4.3z" fill="var(--cherry)" />
-        <circle cx="13" cy="11" r="5" fill="var(--butter)" />
-        <circle cx="20" cy="8" r="5.5" fill="var(--butter)" />
-        <circle cx="27" cy="11" r="5" fill="var(--butter)" />
+      <svg viewBox="0 0 32 32" aria-hidden="true" className="wordmark__box" fill="none" stroke="var(--brass)" strokeWidth="1.7">
+        <rect x="3.5" y="6" width="25" height="20" rx="3" />
+        <path d="M10 6v20m12-20v20M3.5 13H10m-6.5 6H10m12-6h6.5M22 19h6.5" />
       </svg>
       <span className="display">PickFlix</span>
     </Link>
@@ -55,6 +52,7 @@ export function Footer() {
 export function Shell() {
   const me = useMe();
   const user = me.data;
+  const { pathname } = useLocation();
   return (
     <div className="shell">
       <a href="#main" className="skip">
@@ -63,16 +61,16 @@ export function Shell() {
       <header className="topbar">
         <div className="topbar__inner">
           <Wordmark />
-          <nav className="topbar__nav" aria-label="Main">
-            {user ? (
+          {user ? (
+            <nav className="topbar__nav" aria-label="Main">
               <NavLink to="/me" className="topbar__me">
-                <span className={`avatar candy-${candyFor(user.id)}`} aria-hidden="true">
+                <span className={`avatar tone-${toneFor(user.id)}`} aria-hidden="true">
                   {initials(user.name)}
                 </span>
                 <span className="topbar__me-name">{user.name}</span>
               </NavLink>
-            ) : null}
-          </nav>
+            </nav>
+          ) : pathname === "/" ? <span className="hint topbar__guest">No account needed</span> : null}
         </div>
       </header>
       <main id="main" className="main">
