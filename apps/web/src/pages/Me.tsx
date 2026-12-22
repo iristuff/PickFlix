@@ -3,10 +3,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, LogOut, Mail, Trash2, Users } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { Avatar, Empty, JustWatch, Poster } from "../components/bits";
+import { MovieMeta, Avatar, Empty, JustWatch, Poster } from "../components/bits";
 import { toast } from "../components/Toasts";
 import { api, errorMessage } from "../lib/api";
-import { movieMeta, plural, relativeDay } from "../lib/format";
+import { plural, relativeDay } from "../lib/format";
 import { meKey, useMe, useUpdateMe } from "../lib/session";
 
 const REGIONS = ["US", "GB", "CA", "AU", "IE", "NZ", "DE", "FR", "ES", "IT", "NL", "SE", "BR", "MX", "IN", "JP", "KR", "VN"];
@@ -22,7 +22,7 @@ export function HistoryList({ rooms, showGroupLinks = true }: { rooms: HistoryEn
               {relativeDay(r.finishedAt)} · {r.name}
             </p>
             <h3 className="display history__title">{r.winner?.title ?? "No winner"}</h3>
-            {r.winner ? <p className="hint">{movieMeta(r.winner)}</p> : null}
+            {r.winner ? <p className="hint"><MovieMeta movie={r.winner} /></p> : null}
             <p className="history__crew">
               <Users size={14} aria-hidden="true" /> {r.memberNames.join(", ")}
             </p>
@@ -197,7 +197,7 @@ function SaveHistory() {
             Keep your history
           </h2>
           <p className="hint">
-            Guest stuff lives on this device. Add an email and we'll send a magic link, so your nights, stats and watched list follow you
+            Guest stuff lives on this device. Add an email and we'll send a magic link, so your sessions, stats and watched list follow you
             anywhere. No password.
           </p>
           {sent ? (
@@ -256,13 +256,13 @@ function Stats() {
     <section className="stats" aria-label="Your stats">
       <div className="stats__facts">
         <p>
-          <span className="display stats__n">{s.roomsPlayed}</span> rooms played
+          <span className="display stats__n">{s.roomsPlayed}</span> {s.roomsPlayed === 1 ? "room" : "rooms"} played
         </p>
         <p>
           <span className="display stats__n">{s.picksThatWon}</span> of your picks won
         </p>
         <p>
-          <span className="display stats__n">{s.winnersWatched}</span> winners actually watched
+          <span className="display stats__n">{s.winnersWatched}</span> {s.winnersWatched === 1 ? "winner" : "winners"} actually watched
         </p>
       </div>
       {s.topGenres.length ? (

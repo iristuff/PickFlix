@@ -4,14 +4,14 @@ For the next session or teammate picking this up. Last updated 2026-12-22.
 
 ## Where things are
 
-- **Branch `rebuild`** (`main` still has the old Express/Mongo app). The TypeScript rebuild and The Screening Room redesign, including the moving marquee lights, are committed locally. The redesign has not been pushed or deployed.
+- **Branch `rebuild`** (`main` still has the old Express/Mongo app). The TypeScript rebuild is committed locally. The **Cinema Red Marquee** redesign (2026-12-22) replaced The Screening Room and is committed too. Nothing has been pushed or deployed.
 - The old app was Express + MongoDB + vanilla JS + Firebase Auth, deployed on Render. Its Render URL is dead, and its MongoDB Atlas cluster no longer resolves in DNS (`iristuff.4rkcrhf.mongodb.net`; probably deleted for inactivity). There is no data to migrate.
 
 | Piece | Status |
 |---|---|
 | `packages/shared` | ✅ Done. Contract types and Zod schemas, `countBorda`/`countRunoff`/`shortlistFromSwipes`, `funRoomName`/`rematchName`. 14 unit tests. |
 | `apps/server` | ✅ Done. Every endpoint in `docs/API.md`, WebSockets with presence, reactions and tickets, phase timers, magic links with guest→account merge, history and stats. 16 integration tests (real HTTP + WS against `pickflix_test`). Production build verified. Smoke-tested against real TMDB. |
-| `apps/web` | ✅ Redesigned as **The Screening Room**: home, live room through every phase, profile and crew pages. Design and verification notes: [`apps/web/HANDOFF.md`](../apps/web/HANDOFF.md). |
+| `apps/web` | ✅ Redesigned as **Cinema Red Marquee**: home, live room through every phase, profile and crew pages. Design and verification notes: [`apps/web/HANDOFF.md`](../apps/web/HANDOFF.md). |
 | Deploy | 📝 Config written (`render.yaml`, README "Deploy"), never deployed. |
 
 ## Decisions the user made (don't relitigate)
@@ -23,9 +23,10 @@ For the next session or teammate picking this up. Last updated 2026-12-22.
   - an optional swipe round, ranked-points *or* instant-runoff voting, timers and live presence;
   - smart suggestions (trending, "for this room", discover by genre, runtime and members' services);
   - history, stats, a watched list and rematch.
-- **Design: The Screening Room** (user selected version 01; system: [`apps/web/DESIGN.md`](../apps/web/DESIGN.md)):
-  - charcoal, burgundy, ivory and warm brass; moving marquee lights on Home (pausable, steady with reduced motion) and a projector-like winner reveal;
-  - self-hosted Roboto for subtitle-like clarity and Roboto Condensed for headings; keep room and voting controls simple;
+- **Design: Cinema Red Marquee** (user picked "cinema red" on 2026-12-22, after rejecting the Screening Room palette as too muted and brown; system: [`apps/web/DESIGN.md`](../apps/web/DESIGN.md)):
+  - a red ribbed wall, a classic white letterboard sign with black condensed caps and warm bulbs on all four sides, and bulb amber as the only accent. The home page is calm: sign, one form, three steps. The winner reveal shows the title on a "Now showing" sign;
+  - self-hosted Archivo (variable weight and width), with condensed widths for headings and sign letters;
+  - **logo: "Popcorn poll"**, a popcorn bucket whose stripes are vote bars (`PopcornMark` in `Shell.tsx`, `public/favicon.svg`);
   - **website first**: desktop layouts as good as phone ones, never a phone column on desktop;
   - **"movie session", not "movie night"**: no nighttime copy.
 - **Room names are host-personalised and fun** ("Maya's Popcorn Summit"). The host can reroll or edit them; a rematch becomes "…, Round 2".
@@ -41,7 +42,7 @@ For the next session or teammate picking this up. Last updated 2026-12-22.
 
 ## Next steps
 
-1. **Logo is open.** The user did not like the current film-strip mark or the three replacements shown (Ticket, Projector, Caption). Keep the current logo as a placeholder until the user approves a new direction. The Screening Room layout, fonts, palette, and moving bulbs are separate from that decision.
+1. **Design leftovers** (from the 2026-12-22 finish review): the floating reaction button still overlaps content on screens without a bottom bar (swipe, reveal); give it a slot in the room header. The letterboard could carry further into room headings and rank badges. Design options and earlier rounds are on the user's design canvas: https://claude.ai/artifact/Najifj8yVQMU7LQj347XX9.
 2. Web gaps: no web unit tests yet; main bundle ~619 kB (~197 kB gzipped), so code-split the room phases; ballot reordering on touch uses ↑/↓ buttons.
 3. Deploy: Neon → Render (Blueprint) → Vercel (root `apps/web`, `VITE_WS_ORIGIN`, real Render host in `apps/web/vercel.json`). **`apps/web/vercel.json` has a placeholder Render host (`pickflix-api.onrender.com`): replace it with the real one.** Then test magic links with `RESEND_API_KEY` set.
 4. Do not merge `rebuild` into `main` or push unless the user asks.

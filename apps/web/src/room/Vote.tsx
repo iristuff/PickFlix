@@ -1,10 +1,9 @@
 import { validateBallot, type Movie } from "@pickflix/shared";
 import { Reorder, useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowUp, CheckCircle2, GripVertical, Info, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckCircle2, GripVertical, Info, X, Check } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Poster } from "../components/bits";
+import { MovieMeta, Poster } from "../components/bits";
 import { api } from "../lib/api";
-import { movieMeta } from "../lib/format";
 import { Countdown, CrewProgress } from "./bits";
 import { useRoom } from "./context";
 import { RoomHeader } from "./Header";
@@ -81,7 +80,7 @@ export function Vote() {
                   </button>
                   <div className="cand__body">
                     <h3 className="cand__title">{m.title}</h3>
-                    <p className="hint">{movieMeta(m)}</p>
+                    <p className="hint"><MovieMeta movie={m} /></p>
                   </div>
                   <button className="cand__info icon-btn" aria-label={`${m.title} details`} onClick={() => openMovie(m.tmdbId)}>
                     <Info />
@@ -142,7 +141,7 @@ export function Vote() {
             ))}
             {error ? <p className="field-error">{error}</p> : null}
             <button className="btn btn--primary btn--lg btn--block ballot__submit" disabled={!draft.length || !!error || !dirty} onClick={submit}>
-              {submitted ? (dirty ? "Update my vote" : "Vote's in ✓") : "Lock it in"}
+              {submitted ? (dirty ? "Update my vote" : <>Vote's in <Check aria-hidden="true" /></>) : "Lock it in"}
             </button>
             <p className="hint">{methodBlurb(room.settings)} You can change your vote until voting closes.</p>
           </section>
@@ -169,7 +168,7 @@ export function Vote() {
             {draft.length}/{slots} ranked · {voted} of {room.members.length} voted
           </p>
           <button className="btn btn--primary" disabled={!draft.length || !!error || !dirty} onClick={submit}>
-            {submitted ? (dirty ? "Update vote" : "Locked ✓") : "Lock it in"}
+            {submitted ? (dirty ? "Update vote" : <>Locked <Check aria-hidden="true" /></>) : "Lock it in"}
           </button>
         </div>
       </div>

@@ -1,5 +1,4 @@
-import "@fontsource-variable/roboto";
-import "@fontsource-variable/roboto-condensed";
+import "@fontsource-variable/archivo/wdth.css";
 import "./styles/base.css";
 import "./styles/components.css";
 import "./styles/layout.css";

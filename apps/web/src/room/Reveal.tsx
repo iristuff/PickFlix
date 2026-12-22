@@ -4,10 +4,10 @@ import { motion } from "motion/react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Eye, Play, Repeat, Share2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { JustWatch, Poster, ProviderChips } from "../components/bits";
+import { MovieMeta, JustWatch, Poster, ProviderChips } from "../components/bits";
 import { toast } from "../components/Toasts";
 import { api, errorMessage } from "../lib/api";
-import { movieMeta, plural } from "../lib/format";
+import { plural } from "../lib/format";
 import { useRoom } from "./context";
 import { RoomName } from "./Header";
 
@@ -166,10 +166,14 @@ export function Reveal() {
           <div className="reveal__stage">
             <div className="reveal__text">
               <div className="reveal__title-block">
-                <h1 id="winner-title" className="display reveal__title">
-                  <span className="sr-only">The winner: </span>{w.title}
-                </h1>
-                <p className="reveal__meta">{movieMeta(w, { genres: 2 })}</p>
+                <div className="marquee marquee--reveal">
+                  <div className="marquee__panel">
+                    <h1 id="winner-title" className="marquee__text reveal__title">
+                      <span className="sr-only">The winner: </span>{w.title}
+                    </h1>
+                  </div>
+                </div>
+                <p className="reveal__meta"><MovieMeta movie={w} genres={2} /></p>
               </div>
               <div className="reveal__streams">
                 {entry.streamingOn.length ? (

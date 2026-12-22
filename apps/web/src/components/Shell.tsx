@@ -2,16 +2,29 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useIsWaking } from "../lib/wake";
 import { useMe } from "../lib/session";
 import { Reel } from "./bits";
+import { Curtain } from "./Curtain";
 import { Toasts } from "./Toasts";
 import { initials, toneFor } from "../lib/format";
+
+/** The Popcorn poll mark: a popcorn bucket whose stripes are vote bars. */
+export function PopcornMark({ className = "wordmark__mark" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
+      <circle cx="20" cy="18" r="7" fill="var(--brass)" />
+      <circle cx="32" cy="14" r="8" fill="var(--brass)" />
+      <circle cx="44" cy="18" r="7" fill="var(--brass)" />
+      <path d="M10 22H54L47 59H17Z" fill="var(--board)" />
+      <rect x="20" y="38" width="6" height="17" rx="1" fill="var(--wall)" />
+      <rect x="29" y="29" width="6" height="26" rx="1" fill="var(--wall)" />
+      <rect x="38" y="44" width="6" height="11" rx="1" fill="var(--wall)" />
+    </svg>
+  );
+}
 
 export function Wordmark() {
   return (
     <Link to="/" className="wordmark" aria-label="PickFlix home">
-      <svg viewBox="0 0 32 32" aria-hidden="true" className="wordmark__box" fill="none" stroke="var(--brass)" strokeWidth="1.7">
-        <rect x="3.5" y="6" width="25" height="20" rx="3" />
-        <path d="M10 6v20m12-20v20M3.5 13H10m-6.5 6H10m12-6h6.5M22 19h6.5" />
-      </svg>
+      <PopcornMark />
       <span className="display">PickFlix</span>
     </Link>
   );
@@ -79,6 +92,7 @@ export function Shell() {
       <Footer />
       <WakeBanner />
       <Toasts />
+      <Curtain />
     </div>
   );
 }

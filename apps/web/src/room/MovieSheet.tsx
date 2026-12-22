@@ -2,9 +2,8 @@ import { tmdbImage, youtubeEmbedUrl, type Provider } from "@pickflix/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Play, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { JustWatch, Poster } from "../components/bits";
+import { MovieMeta, JustWatch, Poster } from "../components/bits";
 import { api, errorMessage } from "../lib/api";
-import { movieMeta } from "../lib/format";
 import { useRoom } from "./context";
 
 function ProviderGroup({ label, list }: { label: string; list: Provider[] }) {
@@ -101,7 +100,7 @@ export function MovieSheet({ tmdbId, onClose }: { tmdbId: number | null; onClose
                   {m.title}
                 </h2>
                 {m.tagline ? <p className="moviesheet__tagline">{m.tagline}</p> : null}
-                <p className="hint">{movieMeta(m, { genres: 3 })}</p>
+                <p className="hint"><MovieMeta movie={m} genres={3} /></p>
                 {m.director ? <p className="hint">Directed by {m.director}</p> : null}
               </div>
             </div>

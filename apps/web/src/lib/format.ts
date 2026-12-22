@@ -1,4 +1,4 @@
-import type { Movie, RoomState } from "@pickflix/shared";
+import type { RoomState } from "@pickflix/shared";
 
 export function runtime(min: number | null | undefined): string | null {
   if (!min) return null;
@@ -9,12 +9,6 @@ export function runtime(min: number | null | undefined): string | null {
 
 export function rating(r: number): string {
   return r ? r.toFixed(1) : "–";
-}
-
-export function movieMeta(m: Movie, opts: { genres?: number } = {}): string {
-  const parts = [m.year?.toString(), runtime(m.runtime), m.rating ? `★ ${rating(m.rating)}` : null];
-  if (opts.genres) parts.push(m.genres.slice(0, opts.genres).join(", ") || null);
-  return parts.filter(Boolean).join(" · ");
 }
 
 export function memberName(room: RoomState, userId: string): string {

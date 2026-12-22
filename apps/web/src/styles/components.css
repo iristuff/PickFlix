@@ -22,11 +22,18 @@
   user-select: none;
 }
 .btn:hover:not(:disabled) {
-  border-color: var(--brass);
+  border-color: var(--cream);
 }
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.55;
   box-shadow: none;
+}
+/* Disabled primary: an empty outline, never amber dimmed over red. */
+.btn--primary:disabled {
+  --btn-bg: transparent;
+  --btn-fg: var(--faint);
+  --btn-border: var(--line-soft);
+  opacity: 1;
 }
 .btn svg {
   flex: none;
@@ -37,6 +44,10 @@
   --btn-bg: var(--brass);
   --btn-fg: var(--ink);
   --btn-border: var(--brass);
+  font-weight: 800;
+  font-stretch: 82%;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .btn--primary:hover:not(:disabled) {
   background: var(--brass-hover);
@@ -86,7 +97,7 @@
   transition: background-color 140ms, color 140ms;
 }
 .icon-btn:hover {
-  background: rgb(255 247 236 / 0.08);
+  background: rgb(255 243 236 / 0.12);
   color: var(--cream);
 }
 .icon-btn:disabled {
@@ -110,10 +121,10 @@
   font-size: var(--fs-sm);
   line-height: 1.1;
 }
-.tone-brass { --tone: #d8ac69; }
-.tone-rose { --tone: #c9a6ad; }
-.tone-paper { --tone: #d7c6a9; }
-.tone-plum { --tone: #beb0c5; }
+.tone-brass { --tone: #f4b740; }
+.tone-rose { --tone: #e8a79f; }
+.tone-paper { --tone: #f4f1ea; }
+.tone-plum { --tone: #f2c9a0; }
 
 .chip {
   display: inline-flex;
@@ -165,15 +176,16 @@
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
-  border: 1px solid var(--line);
+  border: 2px solid transparent;
   border-radius: var(--r-sm);
-  background: var(--ink-2);
-  color: var(--cream);
+  background: var(--board);
+  color: var(--ink);
   font-size: var(--fs-md);
+  font-weight: 500;
   transition: border-color 140ms;
 }
 .input::placeholder {
-  color: var(--faint);
+  color: #7d6f6b;
 }
 .input:focus,
 .select:focus {
@@ -181,6 +193,7 @@
 }
 .input[aria-invalid="true"] {
   border-color: var(--error);
+  box-shadow: 0 0 0 1px var(--error);
 }
 .input--code {
   font-weight: 700;
@@ -188,9 +201,31 @@
   text-transform: uppercase;
 }
 .field-error {
-  color: var(--error);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  background: var(--board);
+  color: #8e1022;
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-weight: 700;
+}
+.meta-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.meta-rating svg {
+  width: 0.85em;
+  height: 0.85em;
+  color: var(--brass);
+}
+.marquee__panel .meta-rating svg,
+.swipecard .meta-rating svg {
+  color: currentColor;
 }
 .switch {
   position: relative;
@@ -226,7 +261,7 @@
   transition: translate 160ms var(--ease-out);
 }
 .switch input:checked + span {
-  background: var(--success);
+  background: var(--brass);
   box-shadow: none;
 }
 .switch input:checked + span::after {
@@ -267,99 +302,183 @@
 }
 
 /* ---------------- Marquee sign ---------------- */
+/* A black frame lined with warm bulbs around a white letterboard. */
 .marquee {
+  --pitch: 14px;
   position: relative;
   min-width: 0;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-sm);
-  background: var(--ink-2);
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, #2b2326, var(--frame));
+  box-shadow: var(--lift), inset 0 0 0 1px #3a3034;
+}
+.marquee::before,
+.marquee::after {
+  content: "";
+  position: absolute;
+  inset-inline: 6px;
+  top: 1px;
+  height: 11px;
+  background: radial-gradient(circle, #fff1c4 0 1.5px, #f0a93c 2.6px, rgb(240 169 60 / 0.25) 3.8px, transparent 5px) center / var(--pitch) 11px repeat-x;
+}
+.marquee::after {
+  top: auto;
+  bottom: 1px;
 }
 .marquee__panel {
   container-type: inline-size;
-  padding: 12px 16px;
+  padding: 10px 14px 12px;
+  border-radius: 2px;
+  background: var(--board);
+  color: var(--ink);
 }
 .marquee__label {
-  color: var(--brass);
+  color: var(--board-muted);
   font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .marquee__sub {
-  color: var(--muted);
+  margin-top: 2px;
+  color: var(--board-muted);
   font-size: var(--fs-sm);
   overflow-wrap: anywhere;
 }
 .marquee__text {
-  font: 800 var(--fs-xl)/1.12 var(--display);
+  font: 800 var(--fs-xl) / 1.08 var(--display);
+  font-stretch: var(--display-stretch);
+  text-transform: uppercase;
   overflow-wrap: anywhere;
+}
+.marquee--sm {
+  padding: 10px;
+}
+.marquee--sm .marquee__panel {
+  padding: 6px 10px 8px;
 }
 .marquee--sm .marquee__text {
   font-size: var(--fs-lg);
 }
+
+/* The big sign: bulbs on all four sides, one letterboard row per line.
+   Each tile holds two bulbs (one glowing, one resting); `round` fits whole tiles to any width,
+   and the animation swaps which bulb of the pair glows. */
 .marquee--xl {
-  --bulb-pitch: 24px;
-  padding: clamp(23px, 2.45vw, 35px) clamp(10px, 1.4vw, 18px);
-  border-color: #896643;
-  background: linear-gradient(168deg, #58402c, #292027 48%, #3c251e);
-  box-shadow: var(--lift), inset 0 0 0 2px #281d21;
+  --pitch: clamp(24px, 2.6vw, 34px);
+  --glow: #fff8e1 0 calc(var(--pitch) * 0.09), #ffd27a calc(var(--pitch) * 0.15), #e89a2c calc(var(--pitch) * 0.21), rgb(232 154 44 / 0.28) calc(var(--pitch) * 0.33), transparent calc(var(--pitch) * 0.45);
+  --rest: #9c7a52 0 calc(var(--pitch) * 0.12), #5a4632 calc(var(--pitch) * 0.18), transparent calc(var(--pitch) * 0.21);
+  --row-a: radial-gradient(circle at 25% 50%, var(--glow)), radial-gradient(circle at 75% 50%, var(--glow));
+  --row-b: var(--row-a);
+  --col-a: radial-gradient(circle at 50% 25%, var(--glow)), radial-gradient(circle at 50% 75%, var(--glow));
+  --col-b: var(--col-a);
+  padding: var(--pitch);
+  border-radius: var(--r-md);
+  box-shadow: 0 30px 70px -10px rgb(20 2 6 / 0.6), inset 0 0 0 1px #3a3034;
 }
 .marquee--xl::before,
 .marquee--xl::after {
-  content: "";
   position: absolute;
-  inset-inline: 8px;
-  height: 20px;
-  top: 2px;
-  background: radial-gradient(circle, #fff1c8 2px, var(--brass) 3px, #b675445c 6px, transparent 9px) center / var(--bulb-pitch) 20px repeat-x;
+  inset-inline: 0;
+  top: 0;
+  height: var(--pitch);
+  background: var(--row-a);
+  background-size: calc(var(--pitch) * 2) var(--pitch);
+  background-repeat: round no-repeat;
 }
 .marquee--xl::after {
   top: auto;
-  bottom: 2px;
+  bottom: 0;
+}
+.marquee__bulbs {
+  position: absolute;
+  top: var(--pitch);
+  bottom: var(--pitch);
+  width: var(--pitch);
+  background: var(--col-a);
+  background-size: var(--pitch) calc(var(--pitch) * 2);
+  background-repeat: no-repeat round;
+}
+.marquee__bulbs--start {
+  left: 0;
+}
+.marquee__bulbs--end {
+  right: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .marquee--xl {
+    --row-a: radial-gradient(circle at 25% 50%, var(--glow)), radial-gradient(circle at 75% 50%, var(--rest));
+    --row-b: radial-gradient(circle at 25% 50%, var(--rest)), radial-gradient(circle at 75% 50%, var(--glow));
+    --col-a: radial-gradient(circle at 50% 25%, var(--glow)), radial-gradient(circle at 50% 75%, var(--rest));
+    --col-b: radial-gradient(circle at 50% 25%, var(--rest)), radial-gradient(circle at 50% 75%, var(--glow));
+  }
   .marquee--xl::before,
   .marquee--xl::after {
-    /* A bright bulb advances across six always-lit bulbs, then repeats. */
-    background:
-      radial-gradient(circle, #fffbe8 2.5px, #ffd190 3.5px, #dd9455aa 6px, transparent 9px)
-        center / calc(6 * var(--bulb-pitch)) 20px repeat-x,
-      radial-gradient(circle, #e3b67c 1.75px, #a46d3e 3px, #8b512a40 5.5px, transparent 8px)
-        center / var(--bulb-pitch) 20px repeat-x;
-    animation: marquee-chase 2.4s steps(6, end) infinite paused;
+    animation: bulbs-row 1.8s linear infinite paused;
   }
-  .marquee--xl::after {
-    animation-direction: reverse;
-    animation-delay: -1.2s;
+  .marquee__bulbs {
+    animation: bulbs-col 1.8s linear infinite paused;
   }
   .marquee--xl[data-lights-moving="true"]::before,
-  .marquee--xl[data-lights-moving="true"]::after {
+  .marquee--xl[data-lights-moving="true"]::after,
+  .marquee--xl[data-lights-moving="true"] .marquee__bulbs {
     animation-play-state: running;
   }
-  @keyframes marquee-chase {
-    from { background-position: center, center; }
-    to { background-position: calc(50% + 6 * var(--bulb-pitch)) center, center; }
+  @keyframes bulbs-row {
+    0%, 49.9% { background-image: var(--row-a); }
+    50%, 100% { background-image: var(--row-b); }
+  }
+  @keyframes bulbs-col {
+    0%, 49.9% { background-image: var(--col-a); }
+    50%, 100% { background-image: var(--col-b); }
   }
 }
+/* The winner sign on the reveal: bulbs warm up once after the backdrop fades in. */
+.marquee--reveal {
+  --pitch: 20px;
+  justify-self: start;
+  max-width: 100%;
+  padding: 20px;
+}
+.marquee--reveal::before,
+.marquee--reveal::after {
+  inset-inline: 8px;
+  height: 20px;
+  background: radial-gradient(circle, #fff6d6 0 2.4px, #ffcf70 3.6px, #e8962a 5px, rgb(232 150 42 / 0.28) 8px, transparent 10px) center / var(--pitch) 20px repeat-x;
+}
+.marquee--reveal .marquee__panel {
+  container-type: normal;
+  padding: 10px clamp(14px, 2vw, 24px) 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marquee--reveal::before,
+  .marquee--reveal::after {
+    animation: lights-on 1100ms 450ms var(--ease-out) both;
+  }
+  @keyframes lights-on {
+    from { opacity: 0.25; filter: saturate(0.3); }
+  }
+}
+
 .marquee--xl .marquee__panel {
-  padding: clamp(8px, 1vw, 15px);
-  background: linear-gradient(155deg, #fff2d6, #eadbbb);
-  color: #271b1c;
-  box-shadow: inset 0 0 17px #9b736b4d;
+  padding: 0;
+  background: var(--board);
+  box-shadow: inset 0 0 28px rgb(90 70 50 / 0.16);
 }
 .marquee--xl .marquee__text {
-  font-size: clamp(1.85rem, 11.6cqi, 5.55rem);
-  font-weight: 880;
+  font-size: clamp(2.1rem, 8.6cqi, 5.75rem);
+  font-stretch: 72%;
+  line-height: 1;
+  letter-spacing: 0.03em;
   text-align: center;
-  text-transform: uppercase;
 }
-.marquee--xl .marquee__text span {
+.marquee__row {
   display: block;
-  padding: 0.06em;
-  border-block-start: 1px solid #9a806f;
+  padding: 0.2em 0.25em 0.16em;
+  border-bottom: clamp(4px, 0.5cqi, 6px) solid var(--rail);
 }
-.marquee--xl .marquee__text span:last-child {
-  border-block-end: 1px solid #9a806f;
+.marquee--xl .marquee__panel > :last-child .marquee__row:last-child {
+  border-bottom: 0;
 }
 
 /* ---------------- Poster ---------------- */
@@ -367,9 +486,9 @@
   position: relative;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--ink-3);
-  box-shadow: 0 0 0 1px var(--line-soft);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 10px 22px -12px rgb(20 2 6 / 0.7);
 }
 .poster img {
   width: 100%;
@@ -385,6 +504,7 @@
   background: var(--tone, var(--brass));
   color: var(--ink);
   font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: clamp(0.7rem, 0.5rem + 0.6vw, 1.05rem);
   line-height: 1.05;
   overflow-wrap: anywhere;
@@ -439,7 +559,8 @@
 }
 .section-title {
   font-family: var(--display);
-  font-weight: 750;
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
   font-size: var(--fs-xl);
   line-height: 1.1;
 }
@@ -470,7 +591,7 @@
   overscroll-behavior: contain;
 }
 .sheet::backdrop {
-  background: rgb(18 8 10 / 0.75);
+  background: rgb(22 4 8 / 0.78);
 }
 .sheet[open] {
   animation: sheet-in 380ms var(--ease-out);
@@ -515,7 +636,7 @@
   animation: toast-in 180ms var(--ease-out);
 }
 .toast--error {
-  background: #ffd5da;
+  background: #ffd0c8;
 }
 .toast svg {
   flex: none;
@@ -579,7 +700,131 @@
 }
 .empty h3 {
   font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-weight: 750;
   font-size: var(--fs-lg);
   color: var(--cream);
+}
+
+/* ---------------- Theatre curtain (Start a room) ---------------- */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.curtain[data-phase="opening"] {
+  pointer-events: none;
+}
+.curtain__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  /* Velvet: deep folds catching light, darker toward the hem. */
+  background:
+    linear-gradient(180deg, rgb(255 210 190 / 0.06), transparent 30%, rgb(10 0 2 / 0.45)),
+    repeating-linear-gradient(90deg, #4a0610 0, #7a1220 2.2%, #9a1b2c 3.6%, #6e0f1a 5.4%, #4a0610 7.4%);
+  box-shadow: 0 0 40px rgb(10 0 2 / 0.6);
+}
+.curtain__panel--start {
+  left: 0;
+  transform-origin: left center;
+}
+.curtain__panel--end {
+  right: 0;
+  transform-origin: right center;
+}
+/* The pelmet across the top, trimmed with a line of bulb amber. */
+.curtain__valance {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(48px, 8vh, 84px);
+  background:
+    linear-gradient(180deg, transparent calc(100% - 5px), var(--brass) calc(100% - 5px) calc(100% - 2px), transparent calc(100% - 2px)),
+    repeating-linear-gradient(90deg, #3d070e 0, #6e0f1a 3%, #3d070e 6%);
+  box-shadow: 0 10px 24px rgb(10 0 2 / 0.55);
+}
+.curtain[data-phase="closing"] .curtain__panel--start {
+  animation: curtain-in-start 420ms cubic-bezier(0.55, 0, 0.45, 1) both;
+}
+.curtain[data-phase="closing"] .curtain__panel--end {
+  animation: curtain-in-end 420ms cubic-bezier(0.55, 0, 0.45, 1) both;
+}
+.curtain[data-phase="closing"] .curtain__valance {
+  animation: valance-in 300ms var(--ease-out) both;
+}
+.curtain[data-phase="opening"] .curtain__panel--start {
+  animation: curtain-open-start 1250ms cubic-bezier(0.65, 0, 0.3, 1) both;
+}
+.curtain[data-phase="opening"] .curtain__panel--end {
+  animation: curtain-open-end 1250ms cubic-bezier(0.65, 0, 0.3, 1) both;
+}
+.curtain[data-phase="opening"] .curtain__valance {
+  animation: valance-out 500ms 900ms ease-in both;
+}
+@keyframes curtain-in-start {
+  from { transform: translateX(-100%); }
+}
+@keyframes curtain-in-end {
+  from { transform: translateX(100%); }
+}
+@keyframes valance-in {
+  from { transform: translateY(-100%); }
+}
+/* Gathering to the sides: the folds bunch toward the outer edge (scaleX from that edge)
+   while the inner hem swags up and out, like a curtain drawn back to its tie. */
+@keyframes curtain-open-start {
+  35% { border-bottom-right-radius: 100% 55%; }
+  75% { opacity: 1; }
+  to {
+    transform: scaleX(0.1);
+    border-bottom-right-radius: 100% 75%;
+    opacity: 0;
+  }
+}
+@keyframes curtain-open-end {
+  35% { border-bottom-left-radius: 100% 55%; }
+  75% { opacity: 1; }
+  to {
+    transform: scaleX(0.1);
+    border-bottom-left-radius: 100% 75%;
+    opacity: 0;
+  }
+}
+.curtain__note {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 10px 18px;
+  border: 6px solid var(--frame);
+  border-radius: var(--r-sm);
+  background: var(--board);
+  color: var(--ink);
+  font: 800 1.1rem / 1.1 var(--display);
+  font-stretch: var(--display-stretch);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: var(--lift);
+  animation: note-in 300ms 250ms var(--ease-out) both;
+}
+.curtain[data-phase="opening"] .curtain__note {
+  animation: note-out 220ms ease-in both;
+}
+@keyframes note-in {
+  from { opacity: 0; translate: -50% -40%; }
+}
+@keyframes note-out {
+  to { opacity: 0; }
+}
+@keyframes valance-out {
+  to { transform: translateY(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    display: none;
+  }
 }

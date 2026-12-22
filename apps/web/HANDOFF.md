@@ -1,6 +1,6 @@
 # PickFlix web: handoff
 
-React 19 + Vite + TypeScript (strict) + React Router 7 + TanStack Query 5 + Motion. Plain CSS with design tokens (no CSS framework). Fonts are self-hosted via Fontsource (Roboto Variable, Roboto Condensed Variable). Icons: lucide-react and the local film-strip wordmark. All API/domain types come from `@pickflix/shared`.
+React 19 + Vite + TypeScript (strict) + React Router 7 + TanStack Query 5 + Motion. Plain CSS with design tokens (no CSS framework). Fonts are self-hosted via Fontsource (Archivo Variable with the width axis, `@fontsource-variable/archivo/wdth.css`). Icons: lucide-react and the local Popcorn poll mark. All API/domain types come from `@pickflix/shared`.
 
 ## Run
 
@@ -44,24 +44,25 @@ npm run build -w @pickflix/web              # -> apps/web/dist
 
 Socket: `lib/useRoomSocket.ts`. Gets a ticket on every (re)connect, uses exponential backoff with jitter (max 15 s), pings every 25 s, and reconnects immediately on `online`/`visibilitychange`. Close codes 4001/4003/4004/4009 map to statuses that the page handles: re-auth, back to the gate, "room is gone", "you got bounced". The `rematch` event navigates to the new code. The page scrolls to the top on every phase change.
 
-## Design system: The Screening Room
+## Design system: Cinema Red Marquee
 
-The user picked version 01: a warmly lit cinema entrance with charcoal, burgundy, cream and muted brass. See [`DESIGN.md`](DESIGN.md) for color roles and component rules. Keep using “movie session” in the copy.
+The user picked "cinema red" on 2026-12-22, after a round of options and a reference photo of a classic cinema marquee. See [`DESIGN.md`](DESIGN.md) for color roles and component rules. Keep using “movie session” in the copy.
 
-Tokens (`styles/base.css`):
+Tokens (`styles/base.css`): wall `#6E0F1A` with `#5C0B15` ribs (the body background is a ribbed stripe), panels `#4C0A13`, raised controls `#7C1A27`, letterboard `#F4F1EA`, near-black ink `#160C0E`, text `#FFF3EC`, bulb amber `#F4B740` (the only accent). Avatar tints (amber, pink, letterboard white, peach) are decorative, not indicators of state.
 
-Charcoal `#19171B`, burgundy `#36232A`, cream `#F5E9D3`, brass `#D8AC69`. Warm, muted avatar tints are decorative, not indicators of state.
+- **Type:** Archivo Variable for everything. Headings, sign letters and primary buttons use condensed widths (`--display-stretch`, 72–82%); primary buttons are uppercase.
+- **Signature:** `Marquee.tsx`. `size="xl"` is the Home sign: a black frame with bulbs on all four sides (tiles of two bulbs fitted with `background-repeat: round`, so the bulbs always come out whole) around three letterboard rows. `md`/`sm` are small room-code signs with static bulb strips. `.marquee--reveal` in `Reveal.tsx` puts the winning title on a "Now showing" sign whose bulbs warm up once.
+- **Inputs** are blank letterboard: light fields with dark text everywhere.
+- **Motion:** Home bulbs alternate slowly (every other bulb glows, then its neighbour), with a Pause lights control; they also stop offscreen or in a hidden tab. The reveal backdrop fades in once and the sign's bulbs warm up once. **Start a room** sweeps a red velvet curtain closed while the room is created, then it gathers open on the lobby (`components/Curtain.tsx`, a tiny store with `curtain.close()` / `curtain.open()`, mounted once in `Shell`). Reduced motion keeps every bulb lit and steady and skips the reveal fade, the sign warm-up and the curtain.
+- **Breakpoints:** 560 (small phones), 640 (name + Start on one row), 760 (three steps in a row), 900 (room header and reveal columns), 1100 (desktop lobby/ballot rails).
 
-- **Type:** Roboto for subtitle-like forms, metadata and controls; Roboto Condensed for headings and marquee lettering.
-- **Signature:** `Marquee.tsx` renders the Home letterboard or a smaller, unlit ticket. `Reveal.tsx` uses live film artwork and text.
-- **Motion:** chasing bulbs on Home with a Pause lights control; the chase also stops offscreen or in a hidden tab. The reveal has a single backdrop fade, no confetti. Reduced motion keeps the bulbs steady and skips the fade and swipe dragging; buttons and keyboard input remain available.
-- **Breakpoints:** 560 (small phones), 760 (two-column Home), 900 (room header and reveal columns), 1100 (desktop lobby/ballot rails), 1300+ (wide layouts).
+## Logo: Popcorn poll
 
-## Logo: still open
-
-The film-strip logo is a placeholder, not part of the approved direction. The user rejected it and the Ticket, Projector, and Caption sketches. None of the sketches changed the app. When a new mark is approved, update both `Wordmark` in `src/components/Shell.tsx` (shared header/footer) and `public/favicon.svg`; check that the mark reads in the app header and at favicon size.
+A popcorn bucket whose stripes are vote bars: amber popcorn, letterboard-white bucket, wall-red bars. It's `PopcornMark` in `src/components/Shell.tsx` (header and footer) and `public/favicon.svg` (on a red rounded square). Rejected earlier: film strip, Ticket, Projector, Caption.
 
 ## Verified against the live server
+
+- **Cinema Red Marquee (2026-12-22):** A Playwright run against the local API and real TMDB data with two browsers (1440×900, and 390×844 with reduced motion) covered: the home page and its empty-name error, the invite gate, the lobby with live pool updates and search, swiping, empty and filled ballots, the reveal on both sizes, the details sheet on a phone, the profile and the signed-in home. No page errors, no horizontal overflow; Archivo loads. Fixed in the same pass: the details sheet overflowed on phones (grid columns now `minmax(0, 1fr)`). The production build passes.
 
 - **Screening Room (2026-12-22):** Checked with the local API, real TMDB artwork, and two Chrome sessions at 1440×900 and 390×844. Covered guest room creation, joining by code, search and live pool updates, swiping, populated and submitted ballots, reveal, the details sheet, watched history, refresh/rejoin, rematch, and the mobile crew page. Also checked the Home layout at 320px, both local fonts, and reduced motion on the reveal.
 - **Marquee follow-up:** Chrome confirmed that both light rows move, keyboard Pause/Resume works, offscreen animation pauses, and reduced motion leaves the bulbs steady. The Join room button remains on screen at 320×720. The final web production build passed.

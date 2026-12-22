@@ -24,4 +24,4 @@ Groups of 2–8 friends, couples, roommates and families. They're on phones on t
 
 ## Tone
 
-Playful and concise, with the warmth of a neighborhood cinema. Keep the work of picking and voting easy to scan, and make the winner reveal feel like the projector coming on. Never make anyone feel their pick “lost”. The visual system is [The Screening Room](../apps/web/DESIGN.md).
+Playful and concise, with the warmth of a neighborhood cinema. Keep the work of picking and voting easy to scan, and make the winner reveal feel like the projector coming on. Never make anyone feel their pick “lost”. The visual system is [Cinema Red Marquee](../apps/web/DESIGN.md).

@@ -2,9 +2,9 @@ import type { PoolEntry } from "@pickflix/shared";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Eye, Play, Plus, X } from "lucide-react";
 import { useState } from "react";
-import { Poster, ProviderChips, JustWatch, Empty } from "../components/bits";
+import { MovieMeta, Poster, ProviderChips, JustWatch, Empty } from "../components/bits";
 import { api } from "../lib/api";
-import { listNames, memberName, movieMeta, plural } from "../lib/format";
+import { listNames, memberName, plural } from "../lib/format";
 import { AddMovies } from "./AddMovies";
 import { useRoom } from "./context";
 import { Crew, RoomHeader } from "./Header";
@@ -42,7 +42,7 @@ function PoolCard({ entry }: { entry: PoolEntry }) {
       ) : null}
       <div className="poolcard__body">
         <h3 className="poolcard__title display">{m.title}</h3>
-        <p className="poolcard__meta">{movieMeta(m, { genres: 2 })}</p>
+        <p className="poolcard__meta"><MovieMeta movie={m} genres={2} /></p>
         <p className="poolcard__by">{mine ? "Your pick" : `Added by ${memberName(room, entry.addedBy)}`}</p>
         <div className="poolcard__chips">
           <ProviderChips providers={entry.streamingOn} max={3} />

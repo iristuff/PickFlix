@@ -1,36 +1,50 @@
 /* ------------------------------------------------------------------
-   PickFlix · The Screening Room
+   PickFlix · Cinema Red Marquee
+   A red ribbed wall, a white letterboard sign with warm bulbs,
+   one amber accent. Archivo throughout; condensed for display.
    ------------------------------------------------------------------ */
 :root {
-  --ink: #19171b;
-  --ink-2: #231d23;
-  --ink-3: #302630;
-  --velvet: #36232a;
-  --line: #7e6872;
-  --line-soft: #4a3b44;
+  /* wall + surfaces */
+  --wall: #6e0f1a;
+  --wall-rib: #5c0b15;
+  --ink-2: #4c0a13; /* panels */
+  --ink-3: #7c1a27; /* raised controls, hover */
+  --velvet: #3d070e; /* deepest red: sheets, scrims */
+  --frame: #171113; /* sign frame */
+  --line: #c0848a;
+  --line-soft: #8c3a45;
+
+  /* letterboard */
+  --board: #f4f1ea;
+  --board-2: #e6e0d4;
+  --rail: #2a2426;
 
   /* text */
-  --cream: #f5e9d3;
-  --muted: #d8c8c0;
-  --faint: #bcaaa8;
+  --ink: #160c0e; /* dark text on light and amber */
+  --cream: #fff3ec;
+  --muted: #f2d3cc;
+  --faint: #e3b8b1;
+  --board-muted: #5e504d; /* secondary text on the board */
 
-  --brass: #d8ac69;
-  --brass-hover: #edc588;
-  --error: #ffb8ad;
-  --success: #b7cba7;
+  /* accent: bulb amber */
+  --brass: #f4b740;
+  --brass-hover: #ffcb63;
+  --error: #ffd0c8;
+  --success: #c9e8b3;
 
   /* type */
-  --display: "Roboto Condensed Variable", "Roboto Variable", Roboto, Arial, sans-serif;
-  --ui: "Roboto Variable", Roboto, Arial, sans-serif;
+  --display: "Archivo Variable", "Arial Narrow", Arial, sans-serif;
+  --ui: "Archivo Variable", Arial, sans-serif;
+  --display-stretch: 74%;
 
   /* scale (fluid between ~390 and ~1600) */
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
   --fs-md: 1rem;
   --fs-lg: clamp(1.125rem, 1rem + 0.4vw, 1.3rem);
-  --fs-xl: clamp(1.4rem, 1.1rem + 1vw, 2rem);
-  --fs-2xl: clamp(1.9rem, 1.3rem + 2.2vw, 3.2rem);
-  --fs-3xl: clamp(2.4rem, 1.4rem + 4vw, 5.5rem);
+  --fs-xl: clamp(1.45rem, 1.1rem + 1vw, 2.1rem);
+  --fs-2xl: clamp(2rem, 1.3rem + 2.2vw, 3.4rem);
+  --fs-3xl: clamp(2.4rem, 1.4rem + 4vw, 5.75rem);
 
   /* space */
   --s1: 4px;
@@ -42,14 +56,14 @@
   --s7: 48px;
   --s8: 72px;
   --gutter: clamp(16px, 3vw, 48px);
-  --maxw: 1520px;
+  --maxw: 1440px;
 
   --r-sm: 6px;
   --r-md: 8px;
   --r-lg: 10px;
   --r-pill: 999px;
 
-  --lift: 0 16px 36px -14px rgb(10 5 9 / 0.72);
+  --lift: 0 18px 40px -16px rgb(20 2 6 / 0.7);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -64,13 +78,14 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scrollbar-color: var(--line) var(--ink);
+  scrollbar-color: var(--line-soft) var(--wall);
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--ink);
+  background-color: var(--wall);
+  background-image: repeating-linear-gradient(90deg, var(--wall) 0 22px, var(--wall-rib) 22px 30px);
   color: var(--cream);
   font-family: var(--ui);
   font-size: var(--fs-md);
@@ -150,7 +165,7 @@ a {
 ::-webkit-scrollbar-thumb {
   background: var(--line);
   border-radius: 99px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--wall);
 }
 
 .sr-only {
@@ -167,8 +182,9 @@ a {
 
 .display {
   font-family: var(--display);
-  font-weight: 750;
-  letter-spacing: -0.015em;
+  font-weight: 800;
+  font-stretch: var(--display-stretch);
+  letter-spacing: 0.005em;
 }
 
 @media (prefers-reduced-motion: reduce) {

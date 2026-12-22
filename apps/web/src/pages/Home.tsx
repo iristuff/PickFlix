@@ -4,16 +4,16 @@ import { ArrowRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Poster } from "../components/bits";
+import { curtain } from "../components/Curtain";
 import { Marquee } from "../components/Marquee";
 import { toast } from "../components/Toasts";
 import { api, errorMessage } from "../lib/api";
 import { useGuestSignIn, useMe } from "../lib/session";
 
 const STEPS = [
-  { title: "Add your picks", body: "Search for a film or grab a suggestion. The whole crew can add." },
-  { title: "Swipe if needed", body: "A quick yes or no trims a big pool down to a shortlist." },
-  { title: "Rank favorites", body: "Everyone ranks their top picks, in order." },
-  { title: "Reveal the winner", body: "See what won and where to watch it." },
+  { title: "Everyone adds picks", body: "Search for a film or grab a suggestion for the crew. Swipe if the pile gets big." },
+  { title: "Rank your favorites", body: "Ranked points or instant runoff. The host decides." },
+  { title: "The sign lights up", body: "See what won and where to stream it." },
 ];
 
 function HomeMarquee() {
@@ -39,13 +39,18 @@ function HomeMarquee() {
   return (
     <div className="home__sign">
       <div ref={frame}>
-        <Marquee size="xl" headingId="home-title" text={["What are we", "watching?"]} lightsMoving={inView && pageVisible && !paused} />
+        <Marquee
+          size="xl"
+          headingId="home-title"
+          text={["What are we", "watching?"]}
+          sub="Pick it together"
+          lightsMoving={inView && pageVisible && !paused}
+        />
       </div>
       <div className="home__sign-caption">
-        <p className="home__lede">Get the crew together, rank your picks, and see what wins.</p>
         <button type="button" className="home__light-toggle" onClick={() => setPaused((value) => !value)}>
           {paused ? <Play aria-hidden="true" size={14} /> : <Pause aria-hidden="true" size={14} />}
-          {paused ? "Resume lights" : "Pause lights"}
+          {paused ? "Turn the lights back on" : "Pause lights"}
         </button>
       </div>
     </div>
@@ -98,9 +103,12 @@ export function HomePage() {
     setBusy("create");
     try {
       if (!(await ensureUser())) return;
-      const { room } = await api.createRoom({});
+      // Curtain sweeps closed while the room is made, then opens on the lobby.
+      const [{ room }] = await Promise.all([api.createRoom({}), curtain.close()]);
       navigate(`/r/${room.code}`);
+      curtain.open(350);
     } catch (err) {
+      curtain.open(0);
       toast(errorMessage(err), "error");
     } finally {
       setBusy(null);
@@ -131,57 +139,63 @@ export function HomePage() {
       <section className="home__hero" aria-labelledby="home-title">
         <HomeMarquee />
 
-        <div className="home__card panel">
+        <div className="home__start">
           {user ? (
-            <p className="home__hello">
-              <span className="display">Hey {user.name}!</span>{" "}
-              <Link to="/me" className="hint">
-                Not you? Change name
-              </Link>
-            </p>
+            <div className="home__create home__create--hello">
+              <p className="home__hello">
+                <span className="display">Hey {user.name}!</span>
+                <Link to="/me">Not you? Change name</Link>
+              </p>
+              <button className="btn btn--primary btn--lg" onClick={onCreate} disabled={busy !== null}>
+                {busy === "create" ? "Setting up…" : "Start a room"}
+              </button>
+            </div>
           ) : (
-            <label className="field">
-              <span>Your name</span>
-              <input
-                className="input"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Maya"
-                maxLength={24}
-                autoComplete="nickname"
-                aria-invalid={!!nameError}
-                aria-describedby={nameError ? "name-err" : undefined}
-              />
+            <div className="home__create">
+              <label className="field">
+                <span>Your name</span>
+                <input
+                  className="input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && busy === null) void onCreate();
+                  }}
+                  placeholder="Maya"
+                  maxLength={24}
+                  autoComplete="nickname"
+                  aria-invalid={!!nameError}
+                  aria-describedby={nameError ? "name-err" : undefined}
+                />
+              </label>
+              <button className="btn btn--primary btn--lg" onClick={onCreate} disabled={busy !== null}>
+                {busy === "create" ? "Setting up…" : "Start a room"}
+              </button>
               {nameError ? (
-                <span className="field-error" id="name-err">
+                <p className="field-error" id="name-err" role="alert">
                   {nameError}
-                </span>
+                </p>
               ) : null}
-            </label>
+            </div>
           )}
 
-          <button className="btn btn--primary btn--lg btn--block" onClick={onCreate} disabled={busy !== null}>
-            {busy === "create" ? "Setting up…" : "Start a room"}
-          </button>
-
           <form className="home__join" onSubmit={onJoin}>
-            <label className="field">
-              <span>Room code</span>
-              <input
-                className="input input--code"
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
-                placeholder="K7QX2M"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                inputMode="text"
-                aria-invalid={!!codeError}
-                aria-describedby={codeError ? "join-code-error" : undefined}
-              />
-            </label>
-            <button className="btn btn--ghost btn--lg" disabled={busy !== null || code.length === 0}>
-              {busy === "join" ? "Joining…" : "Join room"}
+            <label htmlFor="join-code">Have a room code?</label>
+            <input
+              id="join-code"
+              className="input input--code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
+              placeholder="K7QX2M"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              inputMode="text"
+              aria-invalid={!!codeError}
+              aria-describedby={codeError ? "join-code-error" : undefined}
+            />
+            <button className="btn btn--ghost" disabled={busy !== null || code.length === 0}>
+              {busy === "join" ? "Joining…" : "Join"}
             </button>
             {codeError ? <p id="join-code-error" className="field-error" role="alert">{codeError}</p> : null}
           </form>
@@ -215,11 +229,8 @@ export function HomePage() {
           How it goes
         </h2>
         <ol className="steps">
-          {STEPS.map((s, i) => (
+          {STEPS.map((s) => (
             <li key={s.title} className="step">
-              <span className="step__n" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
               <h3 className="display">{s.title}</h3>
               <p className="hint">{s.body}</p>
             </li>

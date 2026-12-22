@@ -2,9 +2,8 @@ import type { PoolEntry } from "@pickflix/shared";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from "motion/react";
 import { Heart, Info, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Poster, ProviderChips } from "../components/bits";
+import { MovieMeta, Poster, ProviderChips } from "../components/bits";
 import { api } from "../lib/api";
-import { movieMeta } from "../lib/format";
 import { Countdown, CrewProgress } from "./bits";
 import { useRoom } from "./context";
 import { RoomHeader } from "./Header";
@@ -46,7 +45,7 @@ function SwipeCard({ entry, onDecide }: { entry: PoolEntry; onDecide: (liked: bo
       </motion.span>
       <div className="swipecard__body">
         <h2 className="display swipecard__title">{m.title}</h2>
-        <p className="swipecard__meta">{movieMeta(m, { genres: 3 })}</p>
+        <p className="swipecard__meta"><MovieMeta movie={m} genres={3} /></p>
         {m.overview ? <p className="swipecard__overview">{m.overview}</p> : null}
         <div className="poolcard__chips">
           <ProviderChips providers={entry.streamingOn} max={3} />

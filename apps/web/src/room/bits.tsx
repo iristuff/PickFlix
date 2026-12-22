@@ -40,7 +40,7 @@ export function CrewProgress({ members, done, label }: { members: Member[]; done
       </p>
       <ul className="progress__crew">
         {members.map((m) => (
-          <li key={m.userId} title={`${m.name}${done(m) ? " ✓" : ""}`}>
+          <li key={m.userId} title={`${m.name}${done(m) ? " (done)" : ""}`}>
             <Avatar member={m} done={done(m)} />
             <span className={done(m) ? "" : "hint"}>{m.name}</span>
           </li>

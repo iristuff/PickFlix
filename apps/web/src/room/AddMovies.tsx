@@ -2,9 +2,8 @@ import type { Movie, SuggestionsQuery } from "@pickflix/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Check, Plus, Search, Sparkles } from "lucide-react";
 import { useDeferredValue, useEffect, useState } from "react";
-import { Poster } from "../components/bits";
+import { MovieMeta, Poster } from "../components/bits";
 import { api, errorMessage } from "../lib/api";
-import { movieMeta } from "../lib/format";
 import { useRoom } from "./context";
 
 type Mode = "search" | "for-room" | "trending" | "discover";
@@ -35,7 +34,7 @@ function ResultRow({ movie }: { movie: Movie }) {
         <Poster movie={movie} size="w92" className="result__poster" />
         <span className="result__text">
           <span className="result__title">{movie.title}</span>
-          <span className="hint">{movieMeta(movie)}</span>
+          <span className="hint"><MovieMeta movie={movie} /></span>
         </span>
       </button>
       {inPool ? (

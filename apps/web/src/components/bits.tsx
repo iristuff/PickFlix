@@ -1,7 +1,7 @@
 import { tmdbImage, type Member, type Movie, type Provider, type TmdbImageSize } from "@pickflix/shared";
-import { Check, Film } from "lucide-react";
+import { Check, Film, Star } from "lucide-react";
 import { useState } from "react";
-import { initials, toneFor } from "../lib/format";
+import { initials, rating, runtime, toneFor } from "../lib/format";
 
 export function Poster({
   movie,
@@ -118,5 +118,32 @@ export function Empty({ title, children, icon }: { title: string; children?: Rea
       <h3>{title}</h3>
       {children}
     </div>
+  );
+}
+
+/** Year · runtime · rating · genres, with a drawn star for the TMDB rating. */
+export function MovieMeta({ movie, genres = 0 }: { movie: Movie; genres?: number }) {
+  const parts: React.ReactNode[] = [];
+  if (movie.year) parts.push(movie.year);
+  const rt = runtime(movie.runtime);
+  if (rt) parts.push(rt);
+  if (movie.rating)
+    parts.push(
+      <span className="meta-rating">
+        <Star aria-hidden="true" fill="currentColor" strokeWidth={0} />
+        <span className="sr-only">Rated </span>
+        {rating(movie.rating)}
+      </span>,
+    );
+  if (genres && movie.genres.length) parts.push(movie.genres.slice(0, genres).join(", "));
+  return (
+    <>
+      {parts.map((part, i) => (
+        <span key={i}>
+          {i > 0 ? " · " : null}
+          {part}
+        </span>
+      ))}
+    </>
   );
 }
