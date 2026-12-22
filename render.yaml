@@ -1,0 +1,26 @@
+# Render Blueprint for the PickFlix API (free tier).
+# Render dashboard → New → Blueprint → pick this repo/branch.
+services:
+  - type: web
+    name: pickflix-api
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build -w @pickflix/server
+    startCommand: npm run start -w @pickflix/server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DATABASE_URL # Neon connection string (…?sslmode=require)
+        sync: false
+      - key: TMDB_API_KEY
+        sync: false
+      - key: APP_URL # the Vercel site, e.g. https://pickflix.vercel.app
+        sync: false
+      - key: RESEND_API_KEY # optional: real magic-link emails
+        sync: false
