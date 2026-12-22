@@ -51,7 +51,7 @@ The user picked "cinema red" on 2026-12-22, after a round of options and a refer
 Tokens (`styles/base.css`): wall `#6E0F1A` with `#5C0B15` ribs (the body background is a ribbed stripe), panels `#4C0A13`, raised controls `#7C1A27`, letterboard `#F4F1EA`, near-black ink `#160C0E`, text `#FFF3EC`, bulb amber `#F4B740` (the only accent). Avatar tints (amber, pink, letterboard white, peach) are decorative, not indicators of state.
 
 - **Type:** Archivo Variable for everything. Headings, sign letters and primary buttons use condensed widths (`--display-stretch`, 72–82%); primary buttons are uppercase.
-- **Signature:** `Marquee.tsx`. `size="xl"` is the Home sign: a black frame with bulbs on all four sides (tiles of two bulbs fitted with `background-repeat: round`, so the bulbs always come out whole) around three letterboard rows. `md`/`sm` are small room-code signs with static bulb strips. `.marquee--reveal` in `Reveal.tsx` puts the winning title on a "Now showing" sign whose bulbs warm up once.
+- **Signature:** `Marquee.tsx`. `size="xl"` is the Home sign: a black frame with bulbs on all four sides (tiles of two bulbs fitted with `background-repeat: round`, so the bulbs always come out whole) around three letterboard rows. `md`/`sm` are small room-code signs with static bulb strips. `.marquee--reveal` in `Reveal.tsx` puts the winning title on a lit letterboard sign whose bulbs warm up once.
 - **Inputs** are blank letterboard: light fields with dark text everywhere.
 - **Motion:** Home bulbs alternate slowly (every other bulb glows, then its neighbour), with a Pause lights control; they also stop offscreen or in a hidden tab. The reveal backdrop fades in once and the sign's bulbs warm up once. **Start a room** sweeps a red velvet curtain closed while the room is created, then it gathers open on the lobby (`components/Curtain.tsx`, a tiny store with `curtain.close()` / `curtain.open()`, mounted once in `Shell`). Reduced motion keeps every bulb lit and steady and skips the reveal fade, the sign warm-up and the curtain.
 - **Breakpoints:** 560 (small phones), 640 (name + Start on one row), 760 (three steps in a row), 900 (room header and reveal columns), 1100 (desktop lobby/ballot rails).
@@ -70,7 +70,7 @@ A popcorn bucket whose stripes are vote bars: amber popcorn, letterboard-white b
 
 ## Known gaps / ideas
 
-- Main JS chunk is ~620 kB raw / ~197 kB gzip (React, Router, Query, Motion). `/me` and the group page are lazy. Next step: lazy-load the room phases or split Motion into its own chunk.
+- Main JS chunk is ~623 kB raw / ~198 kB gzip (React, Router, Query, Motion). `/me` and the group page are lazy. Next step: lazy-load the room phases or split Motion into its own chunk.
 - No unit tests in web yet (the `test` script is wired to vitest).
 - Ballot reordering by drag uses pointer events. On touch, use the ↑/↓ buttons; the drag handle is hidden.
 - The region list in settings and profile is a short hard-coded list (plus the current value). A `/meta/regions` endpoint would fix that.
