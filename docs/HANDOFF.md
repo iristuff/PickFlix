@@ -43,7 +43,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 
 ## Next steps
 
-1. Magic-link email is off in production (no `RESEND_API_KEY`; the user chose to stay $0, and Resend's free plan only mails your own address without a paid domain). Guests work. Consider hiding the email upgrade on `/me` when the server can't send mail.
+1. Magic-link email is off in production (no `RESEND_API_KEY`; the user chose to stay $0, and Resend's free plan only mails your own address without a paid domain). `/me` responses carry `emailSignIn`, and the profile page hides the email upgrade when it's false. Setting `RESEND_API_KEY` (plus a verified domain for `MAIL_FROM`) turns it back on with no code change.
 2. Do not merge `rebuild` into `main` or push unless the user asks.
 3. Optional polish: component tests for the room phases (needs jsdom + Testing Library); a `/meta/regions` endpoint; the main chunk is still ~460 kB raw (~143 kB gzip), mostly React, Router, Query and Zod.
 
@@ -58,6 +58,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 ## Loose ends / notes
 
 - **Local dev uses a Neon `dev` branch** (`neon checkout dev`; root `.env` holds its `DATABASE_URL`). It expires 2026-12-31 by the `neon.ts` policy; recreate with `neon checkout dev --create` and `npm run db:migrate`. Never point local dev at `production`. Server tests still use local `pickflix_test`.
+- An old Vercel project `pick-flix` (`pick-flix-three.vercel.app`, May 2026, the old app) is still connected to the same repo, so every push builds a failing preview there and Vercel emails the user. The live project is `pickflix`.
 - There is an old free Render service "PickFlix" (`pickflix.onrender.com`, the Express app on `main`, dead MongoDB). It sleeps when idle; the user can suspend or delete it.
 - Pushing to `rebuild` redeploys both Render and Vercel. During a Render deploy, open sockets stay on the old instance for a moment and can miss one update (single-instance hub).
 
