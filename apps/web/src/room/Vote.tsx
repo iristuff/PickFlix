@@ -186,7 +186,7 @@ export function Vote() {
             <button className="btn btn--primary btn--lg btn--block ballot__submit" disabled={!draft.length || !!error || !dirty} onClick={submit}>
               {submitted ? (dirty ? "Update my vote" : <>Vote's in <Check aria-hidden="true" /></>) : "Lock it in"}
             </button>
-            <p className="hint">{methodBlurb(room.settings)} You can change your vote until voting closes.</p>
+            <p className="hint">{methodBlurb(room.settings, slots)} You can change your vote until voting closes.</p>
           </section>
 
           <section className="panel phase__rail">

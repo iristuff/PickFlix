@@ -69,6 +69,8 @@ export type UpdateMeBody = z.infer<typeof UpdateMeBody>;
 
 export interface MeResponse {
   user: Me;
+  /** Whether this server can finish an email magic-link sign-in (a mailer is set up, or dev links are shown). */
+  emailSignIn: boolean;
 }
 
 /* ------------------------------ Rooms ------------------------------ */

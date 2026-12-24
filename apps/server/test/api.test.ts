@@ -33,7 +33,10 @@ describe("identity", () => {
     const anon = new Client(t.base);
     expect((await anon.get("/me")).status).toBe(401);
     const maya = await guest("Maya");
-    expect((await maya.get("/me")).data.user).toMatchObject({ name: "Maya", isGuest: true, region: "US" });
+    const first = (await maya.get("/me")).data;
+    expect(first.user).toMatchObject({ name: "Maya", isGuest: true, region: "US" });
+    // Outside production the upgrade always works (dev shows the link), so it is offered.
+    expect(first.emailSignIn).toBe(true);
     const p = await maya.patch("/me", { region: "gb", services: [8, 8, 9] });
     expect(p.data.user).toMatchObject({ region: "GB", services: [8, 9] });
     expect((await anon.post("/rooms", {})).status).toBe(401);

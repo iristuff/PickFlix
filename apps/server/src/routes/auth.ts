@@ -17,8 +17,11 @@ export function authRoutes(deps: Deps) {
   const emailIpLimit = new RateLimiter(5, 15 * 60_000);
   const emailAddrLimit = new RateLimiter(3, 15 * 60_000);
   const r = new Hono<AppEnv>();
+  // Without a mailer, production can't deliver magic links (dev shows them as devLink instead).
+  const emailSignIn = mailer.delivers || env.NODE_ENV !== "production";
+  const meResponse = (u: Parameters<typeof toMe>[0]): MeResponse => ({ user: toMe(u), emailSignIn });
 
-  r.get("/me", (c) => c.json<MeResponse>({ user: toMe(requireUser(c)) }));
+  r.get("/me", (c) => c.json<MeResponse>(meResponse(requireUser(c))));
 
   r.post("/auth/guest", async (c) => {
     guestLimit.check(clientIp(c, env.TRUST_PROXY));
@@ -27,24 +30,24 @@ export function authRoutes(deps: Deps) {
     if (current) {
       // Already signed in on this browser: just rename.
       const [u] = await db.update(schema.users).set({ name }).where(eq(schema.users.id, current.id)).returning();
-      return c.json<MeResponse>({ user: toMe(u!) });
+      return c.json<MeResponse>(meResponse(u!));
     }
     const [user] = await db.insert(schema.users).values({ name }).returning();
     await startSession(c, deps, user!.id);
-    return c.json<MeResponse>({ user: toMe(user!) });
+    return c.json<MeResponse>(meResponse(user!));
   });
 
   r.patch("/me", async (c) => {
     const me = requireUser(c);
     const patch = await body(c, UpdateMeBody);
-    if (Object.keys(patch).length === 0) return c.json<MeResponse>({ user: toMe(me) });
+    if (Object.keys(patch).length === 0) return c.json<MeResponse>(meResponse(me));
     const services = patch.services ? [...new Set(patch.services)] : undefined;
     const [u] = await db
       .update(schema.users)
       .set({ ...patch, ...(services && { services }) })
       .where(eq(schema.users.id, me.id))
       .returning();
-    return c.json<MeResponse>({ user: toMe(u!) });
+    return c.json<MeResponse>(meResponse(u!));
   });
 
   r.post("/auth/email", async (c) => {

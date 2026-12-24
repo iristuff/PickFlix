@@ -7,7 +7,7 @@ import { MovieMeta, Avatar, Empty, JustWatch, Poster } from "../components/bits"
 import { toast } from "../components/Toasts";
 import { api, errorMessage } from "../lib/api";
 import { plural, relativeDay } from "../lib/format";
-import { meKey, useMe, useUpdateMe } from "../lib/session";
+import { meKey, useEmailSignIn, useMe, useUpdateMe } from "../lib/session";
 
 const REGIONS = ["US", "GB", "CA", "AU", "IE", "NZ", "DE", "FR", "ES", "IT", "NL", "SE", "BR", "MX", "IN", "JP", "KR", "VN"];
 
@@ -162,6 +162,7 @@ function Services() {
 
 function SaveHistory() {
   const user = useMe().data!;
+  const emailSignIn = useEmailSignIn();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -191,7 +192,14 @@ function SaveHistory() {
 
   return (
     <section className="panel me__block" aria-labelledby="save-title">
-      {user.isGuest ? (
+      {user.isGuest && !emailSignIn ? (
+        <>
+          <h2 id="save-title" className="section-title">
+            Playing as a guest
+          </h2>
+          <p className="hint">Your sessions, stats and watched list are saved in this browser.</p>
+        </>
+      ) : user.isGuest ? (
         <>
           <h2 id="save-title" className="section-title">
             Keep your history

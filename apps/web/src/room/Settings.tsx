@@ -12,14 +12,19 @@ const TIMERS = [
 
 const REGIONS = ["US", "GB", "CA", "AU", "IE", "NZ", "DE", "FR", "ES", "IT", "NL", "SE", "BR", "MX", "IN", "JP", "KR", "VN"];
 
-export function methodBlurb(s: Pick<RoomSettings, "votingMethod" | "maxRanks">): string {
+/**
+ * How the vote works. `ranks` is how many picks this ballot has (fewer than `maxRanks` when the
+ * shortlist is short); points still count down from `maxRanks`, as the server scores them.
+ */
+export function methodBlurb(s: Pick<RoomSettings, "votingMethod" | "maxRanks">, ranks = s.maxRanks): string {
+  const top = ranks === 1 ? "Pick your favorite." : `Rank your top ${ranks}.`;
   if (s.votingMethod === "borda") {
-    const pts = Array.from({ length: s.maxRanks }, (_, i) => s.maxRanks - i);
-    return `Rank your top ${s.maxRanks}. ${pts
+    const pts = Array.from({ length: ranks }, (_, i) => s.maxRanks - i);
+    return `${top} ${pts
       .map((p, i) => `${["1st", "2nd", "3rd", "4th", "5th"][i]} = ${p} pt${p === 1 ? "" : "s"}`)
       .join(", ")}. Most points wins.`;
   }
-  return `Rank your top ${s.maxRanks}. The movie with the fewest 1st picks drops out and those votes move to each person's next pick, until one has a majority.`;
+  return `${top} The movie with the fewest 1st picks drops out and those votes move to each person's next pick, until one has a majority.`;
 }
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
