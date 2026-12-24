@@ -4,7 +4,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 
 ## Where things are
 
-- **Branch `rebuild`** (`main` still has the old Express/Mongo app). Both the TypeScript rebuild and the **Cinema Red Marquee** redesign (commit `a226a6e`, 2026-12-22, which replaced The Screening Room) are committed locally. Nothing has been pushed or deployed.
+- **Branch `rebuild`** (`main` still has the old Express/Mongo app) is pushed to GitHub (`iristuff/PickFlix`, public) and deployed: Vercel and Render both build `rebuild`. Do not merge into `main` unless the user asks.
 - The old app was Express + MongoDB + vanilla JS + Firebase Auth, deployed on Render. Its Render URL is dead, and its MongoDB Atlas cluster no longer resolves in DNS (`iristuff.4rkcrhf.mongodb.net`; probably deleted for inactivity). There is no data to migrate.
 
 | Piece | Status |
@@ -12,7 +12,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 | `packages/shared` | ✅ Done. Contract types and Zod schemas, `countBorda`/`countRunoff`/`shortlistFromSwipes`, `funRoomName`/`rematchName`. 14 unit tests. |
 | `apps/server` | ✅ Done. Every endpoint in `docs/API.md`, WebSockets with presence, reactions and tickets, phase timers, magic links with guest→account merge, history and stats. 16 integration tests (real HTTP + WS against `pickflix_test`). Production build verified. Smoke-tested against real TMDB. |
 | `apps/web` | ✅ Redesigned as **Cinema Red Marquee**: home, the theatre curtain on Start a room, the live room through every phase, profile and crew pages. 2026-12-23 finish pass: reaction button moved into the room header, letterboard rank badges, grip drag on touch ballots, room code-split, 21 unit tests. Design and verification notes: [`apps/web/HANDOFF.md`](../apps/web/HANDOFF.md). |
-| Deploy | 📝 Config written (`render.yaml`, README "Deploy"), never deployed. |
+| Deploy | ✅ Live since 2026-12-24 (all free tiers). Site: https://pickflix-theta.vercel.app (Vercel Hobby, project `pickflix`, production branch `rebuild`, root `apps/web`). API: https://pickflix-api-8cf6.onrender.com (Render Free, Blueprint `pickflix`, branch `rebuild`). Database: Neon project `sweet-brook-79020166`, branch `production`. Verified end to end: guest sign-in, live pool updates over WebSockets, voting and the reveal. |
 
 ## Decisions the user made (don't relitigate)
 
@@ -43,7 +43,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 
 ## Next steps
 
-1. **Deploy** (needs the user's Neon, Render and Vercel accounts): Neon → Render (Blueprint) → Vercel (root `apps/web`, `VITE_WS_ORIGIN`, real Render host in `apps/web/vercel.json`). **`apps/web/vercel.json` has a placeholder Render host (`pickflix-api.onrender.com`): replace it with the real one.** Then test magic links with `RESEND_API_KEY` set, and add the live link to the user's interview talking points doc (https://claude.ai/artifact/3THbVmCCmkxgVwzPXyjxB7).
+1. Magic-link email is off in production (no `RESEND_API_KEY`; the user chose to stay $0, and Resend's free plan only mails your own address without a paid domain). Guests work. Consider hiding the email upgrade on `/me` when the server can't send mail.
 2. Do not merge `rebuild` into `main` or push unless the user asks.
 3. Optional polish: component tests for the room phases (needs jsdom + Testing Library); a `/meta/regions` endpoint; the main chunk is still ~460 kB raw (~143 kB gzip), mostly React, Router, Query and Zod.
 
@@ -56,6 +56,10 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 - First web unit tests (Vitest, 21): `lib/format`, `lib/wake`, and the socket's backoff, close-code mapping and URL (pulled out of `useRoomSocket` as pure functions).
 
 ## Loose ends / notes
+
+- **Local dev uses a Neon `dev` branch** (`neon checkout dev`; root `.env` holds its `DATABASE_URL`). It expires 2026-12-31 by the `neon.ts` policy; recreate with `neon checkout dev --create` and `npm run db:migrate`. Never point local dev at `production`. Server tests still use local `pickflix_test`.
+- There is an old free Render service "PickFlix" (`pickflix.onrender.com`, the Express app on `main`, dead MongoDB). It sleeps when idle; the user can suspend or delete it.
+- Pushing to `rebuild` redeploys both Render and Vercel. During a Render deploy, open sockets stay on the old instance for a moment and can miss one update (single-instance hub).
 
 - The root `.env` is the user's old file. It still holds `PORT=3000`, `MONGODB_URI`, `JWT_SECRET` and a **Firebase service-account private key**, none of which the new app uses. Recommend the user delete those lines and revoke that key in the Firebase console. The dev server ignores `PORT` (it uses `API_PORT`, default 8787). Add `DATABASE_URL` if not using the local default.
 - `npm audit`: one moderate advisory remains, in drizzle-kit's bundled esbuild (dev-only CLI, never runs esbuild's dev server). Zod 4 and vitest 4 were chosen to clear the high and critical advisories.
