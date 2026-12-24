@@ -59,7 +59,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 
 - **Local dev uses a Neon `dev` branch** (`neon checkout dev`; root `.env` holds its `DATABASE_URL`). It expires 2026-12-31 by the `neon.ts` policy; recreate with `neon checkout dev --create` and `npm run db:migrate`. Never point local dev at `production`. Server tests still use local `pickflix_test`.
 - The old Vercel project `pick-flix` (the May 2026 app at `pick-flix-three.vercel.app`) was deleted on 2026-12-24 at the user's request; it had been building failing previews on every push. The only Vercel project is `pickflix`.
-- There is an old free Render service "PickFlix" (`pickflix.onrender.com`, the Express app on `main`, dead MongoDB). It sleeps when idle; the user can suspend or delete it.
+- The old Render service "PickFlix" (`pickflix.onrender.com`, the Express app on `main`) was deleted on 2026-12-24 at the user's request. The only Render service is `pickflix-api`.
 - Pushing to `rebuild` redeploys both Render and Vercel. During a Render deploy, open sockets stay on the old instance for a moment and can miss one update (single-instance hub).
 
 - The root `.env` is the user's old file. It still holds `PORT=3000`, `MONGODB_URI`, `JWT_SECRET` and a **Firebase service-account private key**, none of which the new app uses. Recommend the user delete those lines and revoke that key in the Firebase console. The dev server ignores `PORT` (it uses `API_PORT`, default 8787). Add `DATABASE_URL` if not using the local default.
