@@ -22,6 +22,7 @@ interface Options {
   code: string;
   enabled: boolean;
   onRematch: (code: string) => void;
+  initialRoom?: RoomState;
 }
 
 /** The socket URL: `VITE_WS_ORIGIN` in production (Render), else the page origin (Vite proxy in dev). */
@@ -62,8 +63,8 @@ export function closeStatus(code: number): SocketStatus | null {
  * and after every change; we render it as-is. Gets a fresh ticket before
  * every (re)connect and backs off exponentially on unexpected closes.
  */
-export function useRoomSocket({ code, enabled, onRematch }: Options) {
-  const [room, setRoom] = useState<RoomState | null>(null);
+export function useRoomSocket({ code, enabled, onRematch, initialRoom }: Options) {
+  const [room, setRoom] = useState<RoomState | null>(initialRoom ?? null);
   const [status, setStatus] = useState<SocketStatus>("connecting");
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const wsRef = useRef<WebSocket | null>(null);

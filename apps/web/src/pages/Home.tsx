@@ -8,7 +8,7 @@ import { curtain } from "../components/Curtain";
 import { Marquee } from "../components/Marquee";
 import { toast } from "../components/Toasts";
 import { api, errorMessage } from "../lib/api";
-import { loadRoom, whenIdle } from "../lib/routes";
+import { loadRoom, stageCreatedRoom, whenIdle } from "../lib/routes";
 import { useGuestSignIn, useMe } from "../lib/session";
 
 const STEPS = [
@@ -107,13 +107,13 @@ export function HomePage() {
     setBusy("create");
     try {
       if (!(await ensureUser())) return;
-      // Curtain sweeps closed while the room is made, then opens on the lobby.
       const [{ room }] = await Promise.all([api.createRoom({}), curtain.close()]);
-      navigate(`/r/${room.code}`);
-      curtain.open(350);
+      stageCreatedRoom(room);
+      curtain.waitForRoom();
+      await navigate(`/r/${room.code}`);
     } catch (err) {
-      curtain.open(0);
       toast(errorMessage(err), "error");
+      await curtain.open();
     } finally {
       setBusy(null);
     }

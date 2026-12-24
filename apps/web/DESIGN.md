@@ -271,7 +271,7 @@ A black frame lined with warm bulbs around a white letterboard.
 A popcorn bucket in letterboard white with three amber kernels; its three wall-red stripes are vote bars of different heights. Used at 34px in the bar and as the favicon on a rounded wall-red square. Earlier rejected marks: film strip, ticket, projector, caption.
 
 ### Theatre Curtain
-Starting a room closes red velvet curtains (two panels in folded red gradients under a velvet pelmet trimmed with an amber line) over 420ms, then they gather to the sides over 1.25s to reveal the room. Hidden entirely under reduced motion.
+Starting a room draws the red velvet closed in 360ms. The two sides pull apart a beat apart; the pleats bunch and the hems trail as the brass-trimmed pelmet lifts. The reveal takes under 800ms and starts on the new lobby when it mounts. The curtain is skipped with reduced motion.
 
 ### Sheet, Toasts
 The movie sheet rises from the bottom on phones and centers from 760px, on a deep-red panel over a dark red scrim. Toasts and the "waking up the projector" banner are cream on ink with Lift.

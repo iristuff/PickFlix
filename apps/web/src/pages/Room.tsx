@@ -1,15 +1,16 @@
-import { DisplayNameSchema, RoomCodeSchema } from "@pickflix/shared";
+import { DisplayNameSchema, RoomCodeSchema, type RoomState } from "@pickflix/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ticket } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Empty, Reel } from "../components/bits";
+import { curtain } from "../components/Curtain";
 import { Marquee } from "../components/Marquee";
 import { toast } from "../components/Toasts";
 import { api, ApiError, errorMessage } from "../lib/api";
 import { meKey, useGuestSignIn, useMe } from "../lib/session";
-import { whenIdle } from "../lib/routes";
+import { clearCreatedRoom, getCreatedRoom, whenIdle } from "../lib/routes";
 import { useRoomSocket } from "../lib/useRoomSocket";
 import { ReactionDock, ReactionLayer } from "../room/bits";
 import { RoomProvider } from "../room/context";
@@ -150,7 +151,15 @@ function JoinGate({ code, onJoined }: { code: string; onJoined: () => void }) {
   );
 }
 
-function LiveRoom({ code, onLostMembership }: { code: string; onLostMembership: () => void }) {
+function LiveRoom({
+  code,
+  initialRoom,
+  onLostMembership,
+}: {
+  code: string;
+  initialRoom?: RoomState;
+  onLostMembership: () => void;
+}) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [movie, setMovie] = useState<number | null>(null);
@@ -161,19 +170,23 @@ function LiveRoom({ code, onLostMembership }: { code: string; onLostMembership: 
     },
     [navigate],
   );
-  const { room, status, reactions, send, applySnapshot, setRoom } = useRoomSocket({ code, enabled: true, onRematch });
+  const { room, status, reactions, send, applySnapshot, setRoom } = useRoomSocket({ code, enabled: true, onRematch, initialRoom });
 
-  // First paint over HTTP while the socket warms up.
+  useEffect(() => {
+    if (initialRoom) void curtain.open();
+  }, [initialRoom]);
+
+  // First paint or a refresh of the creation snapshot while the socket warms up.
   useEffect(() => {
     let live = true;
     api
       .room(code)
-      .then((r) => live && setRoom((cur) => cur ?? r.room))
+      .then((r) => live && setRoom((cur) => (cur === null || cur === initialRoom ? r.room : cur)))
       .catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [code, setRoom]);
+  }, [code, initialRoom, setRoom]);
 
   useEffect(() => {
     if (status === "not-member") onLostMembership();
@@ -237,20 +250,29 @@ function RoomRoute() {
   const parsed = RoomCodeSchema.safeParse(params.code ?? "");
   const code = parsed.success ? parsed.data : null;
   const me = useMe();
-  const [joined, setJoined] = useState(false);
-  const qc = useQueryClient();
-
-  // A different room (e.g. rematch) starts over at the gate, which rejoins members silently.
-  useEffect(() => setJoined(false), [code]);
-
-  const onJoined = useCallback(() => setJoined(true), []);
-  const onLost = useCallback(() => {
-    setJoined(false);
-    void qc.invalidateQueries({ queryKey: ["preview", code] });
-  }, [qc, code]);
 
   if (!code) return <Dead title="That code looks off" body="Room codes are 6 letters & numbers, like K7QX2M." />;
   if (me.isLoading) return <Loading />;
-  if (!joined || !me.data) return <JoinGate code={code} onJoined={onJoined} />;
-  return <LiveRoom key={code} code={code} onLostMembership={onLost} />;
+  return <RoomEntry key={code} code={code} userId={me.data?.id} />;
+}
+
+function RoomEntry({ code, userId }: { code: string; userId?: string }) {
+  const qc = useQueryClient();
+  const [joined, setJoined] = useState<RoomState | true | undefined>(() => getCreatedRoom(code, userId));
+
+  // Consume the handoff only after this route commits (it may suspend on its first render).
+  useEffect(() => {
+    if (joined && joined !== true) clearCreatedRoom(joined);
+  }, [joined]);
+
+  const onJoined = useCallback(() => setJoined(true), []);
+  const onLost = useCallback(() => {
+    setJoined(undefined);
+    void qc.invalidateQueries({ queryKey: ["preview", code] });
+  }, [qc, code]);
+
+  if (!joined || !userId || (joined !== true && joined.me.userId !== userId)) {
+    return <JoinGate code={code} onJoined={onJoined} />;
+  }
+  return <LiveRoom code={code} initialRoom={joined === true ? undefined : joined} onLostMembership={onLost} />;
 }
