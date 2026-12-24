@@ -58,7 +58,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 ## Loose ends / notes
 
 - **Local dev uses a Neon `dev` branch** (`neon checkout dev`; root `.env` holds its `DATABASE_URL`). It expires 2026-12-31 by the `neon.ts` policy; recreate with `neon checkout dev --create` and `npm run db:migrate`. Never point local dev at `production`. Server tests still use local `pickflix_test`.
-- An old Vercel project `pick-flix` (`pick-flix-three.vercel.app`, May 2026, the old app) is still connected to the same repo, so every push builds a failing preview there and Vercel emails the user. The live project is `pickflix`.
+- The old Vercel project `pick-flix` (the May 2026 app at `pick-flix-three.vercel.app`) was deleted on 2026-12-24 at the user's request; it had been building failing previews on every push. The only Vercel project is `pickflix`.
 - There is an old free Render service "PickFlix" (`pickflix.onrender.com`, the Express app on `main`, dead MongoDB). It sleeps when idle; the user can suspend or delete it.
 - Pushing to `rebuild` redeploys both Render and Vercel. During a Render deploy, open sockets stay on the old instance for a moment and can miss one update (single-instance hub).
 
