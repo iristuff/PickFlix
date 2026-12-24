@@ -4,7 +4,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 
 ## Where things are
 
-- **Branch `rebuild`** (`main` still has the old Express/Mongo app) is pushed to GitHub (`iristuff/PickFlix`, public) and deployed: Vercel and Render both build `rebuild`. Do not merge into `main` unless the user asks.
+- **Branch `rebuild`** was fast-forwarded into `main` on 2026-12-24 at the user's request, so both branches hold the rebuild (GitHub `iristuff/PickFlix`, public). Vercel and Render still build `rebuild`.
 - The old app was Express + MongoDB + vanilla JS + Firebase Auth, deployed on Render. Its Render URL is dead, and its MongoDB Atlas cluster no longer resolves in DNS (`iristuff.4rkcrhf.mongodb.net`; probably deleted for inactivity). There is no data to migrate.
 
 | Piece | Status |
@@ -44,7 +44,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 ## Next steps
 
 1. Magic-link email is off in production (no `RESEND_API_KEY`; the user chose to stay $0, and Resend's free plan only mails your own address without a paid domain). `/me` responses carry `emailSignIn`, and the profile page hides the email upgrade when it's false. Setting `RESEND_API_KEY` (plus a verified domain for `MAIL_FROM`) turns it back on with no code change.
-2. Do not merge `rebuild` into `main` or push unless the user asks.
+2. `main` and `rebuild` are identical as of 2026-12-24. Keep committing on `rebuild` (what Vercel and Render deploy) and fast-forward `main` only when the user asks.
 3. Optional polish: component tests for the room phases (needs jsdom + Testing Library); a `/meta/regions` endpoint; the main chunk is still ~460 kB raw (~143 kB gzip), mostly React, Router, Query and Zod.
 
 ### Done 2026-12-23 (from the 2026-12-22 finish review)
