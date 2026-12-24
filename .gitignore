@@ -9,3 +9,4 @@ dist/
 
 # Design tool scratch files
 .impeccable/
+.neon
