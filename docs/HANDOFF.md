@@ -4,7 +4,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 
 ## Where things are
 
-- **Branch `rebuild`** was fast-forwarded into `main` on 2026-12-24 at the user's request, so both branches hold the rebuild (GitHub `iristuff/PickFlix`, public). Vercel and Render still build `rebuild`.
+- **Branch `rebuild`** was fast-forwarded into `main` on 2026-12-24 at the user's request, so both branches hold the rebuild (GitHub `iristuff/PickFlix`, public). Since 2026-12-24 Vercel (production branch) and Render (Blueprint `pickflix` → `pickflix-api`) both build `main`.
 - The old app was Express + MongoDB + vanilla JS + Firebase Auth, deployed on Render. Its Render URL is dead, and its MongoDB Atlas cluster no longer resolves in DNS (`iristuff.4rkcrhf.mongodb.net`; probably deleted for inactivity). There is no data to migrate.
 
 | Piece | Status |
@@ -12,7 +12,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 | `packages/shared` | ✅ Done. Contract types and Zod schemas, `countBorda`/`countRunoff`/`shortlistFromSwipes`, `funRoomName`/`rematchName`. 14 unit tests. |
 | `apps/server` | ✅ Done. Every endpoint in `docs/API.md`, WebSockets with presence, reactions and tickets, phase timers, magic links with guest→account merge, history and stats. 16 integration tests (real HTTP + WS against `pickflix_test`). Production build verified. Smoke-tested against real TMDB. |
 | `apps/web` | ✅ Redesigned as **Cinema Red Marquee**: home, the theatre curtain on Start a room, the live room through every phase, profile and crew pages. 2026-12-23 finish pass: reaction button moved into the room header, letterboard rank badges, grip drag on touch ballots, room code-split, 21 unit tests. Design and verification notes: [`apps/web/HANDOFF.md`](../apps/web/HANDOFF.md). |
-| Deploy | ✅ Live since 2026-12-24 (all free tiers). Site: https://pickflix-theta.vercel.app (Vercel Hobby, project `pickflix`, production branch `rebuild`, root `apps/web`). API: https://pickflix-api-8cf6.onrender.com (Render Free, Blueprint `pickflix`, branch `rebuild`). Database: Neon project `sweet-brook-79020166`, branch `production`. Verified end to end: guest sign-in, live pool updates over WebSockets, voting and the reveal. |
+| Deploy | ✅ Live since 2026-12-24 (all free tiers). Site: https://pickflix-theta.vercel.app (Vercel Hobby, project `pickflix`, production branch `main`, root `apps/web`). API: https://pickflix-api-8cf6.onrender.com (Render Free, Blueprint `pickflix`, branch `main`). Database: Neon project `sweet-brook-79020166`, branch `production`. Verified end to end: guest sign-in, live pool updates over WebSockets, voting and the reveal. |
 
 ## Decisions the user made (don't relitigate)
 
@@ -44,7 +44,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 ## Next steps
 
 1. Magic-link email is off in production (no `RESEND_API_KEY`; the user chose to stay $0, and Resend's free plan only mails your own address without a paid domain). `/me` responses carry `emailSignIn`, and the profile page hides the email upgrade when it's false. Setting `RESEND_API_KEY` (plus a verified domain for `MAIL_FROM`) turns it back on with no code change.
-2. `main` and `rebuild` are identical as of 2026-12-24. Keep committing on `rebuild` (what Vercel and Render deploy) and fast-forward `main` only when the user asks.
+2. `main` and `rebuild` are identical as of 2026-12-24. Vercel and Render deploy `main`, so a push to `main` goes live; ask before pushing to `main`.
 3. Optional polish: component tests for the room phases (needs jsdom + Testing Library); a `/meta/regions` endpoint; the main chunk is still ~460 kB raw (~143 kB gzip), mostly React, Router, Query and Zod.
 
 ### Done 2026-12-23 (from the 2026-12-22 finish review)
@@ -60,7 +60,7 @@ For the next session or teammate picking this up. Last updated 2026-12-23.
 - **Local dev uses a Neon `dev` branch** (`neon checkout dev`; root `.env` holds its `DATABASE_URL`). It expires 2026-12-31 by the `neon.ts` policy; recreate with `neon checkout dev --create` and `npm run db:migrate`. Never point local dev at `production`. Server tests still use local `pickflix_test`.
 - The old Vercel project `pick-flix` (the May 2026 app at `pick-flix-three.vercel.app`) was deleted on 2026-12-24 at the user's request; it had been building failing previews on every push. The only Vercel project is `pickflix`.
 - The old Render service "PickFlix" (`pickflix.onrender.com`, the Express app on `main`) was deleted on 2026-12-24 at the user's request. The only Render service is `pickflix-api`.
-- Pushing to `rebuild` redeploys both Render and Vercel. During a Render deploy, open sockets stay on the old instance for a moment and can miss one update (single-instance hub).
+- Pushing to `main` redeploys both Render and Vercel. During a Render deploy, open sockets stay on the old instance for a moment and can miss one update (single-instance hub).
 
 - The root `.env` holds only `TMDB_API_KEY` and the Neon `dev` branch variables (the old Mongo, JWT and Firebase lines were removed on 2026-12-24). The dev server uses `API_PORT` (default 8787). Both old Firebase service-account keys (project `pick-flix`, `firebase-adminsdk-fbsvc`) were revoked on 2026-12-24, and the `pick-flix` Firebase project itself was deleted the same day (restorable from the Google Cloud console until about 2027-01-23). The newer `pickflix-9ac06` project (no keys; it had Firestore enabled) was deleted the same day too, with the same 30-day restore window. No PickFlix Firebase projects remain.
 - `npm audit`: one moderate advisory remains, in drizzle-kit's bundled esbuild (dev-only CLI, never runs esbuild's dev server). Zod 4 and vitest 4 were chosen to clear the high and critical advisories.
