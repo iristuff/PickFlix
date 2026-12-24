@@ -112,10 +112,15 @@ components:
     rounded: "{rounded.sm}"
     padding: "3px 9px"
   rank-badge:
+    backgroundColor: "{colors.board}"
+    textColor: "{colors.ink}"
+    rounded: "3px"
+    padding: "4px 8px 5px"
+  rank-badge-first:
     backgroundColor: "{colors.brass}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
-    padding: "5px 9px"
+    rounded: "3px"
+    padding: "4px 8px 5px"
   panel:
     backgroundColor: "{colors.ink-2}"
     textColor: "{colors.cream}"
@@ -237,7 +242,7 @@ Tactile and plain; one amber call to action per view.
 
 ### Chips
 - **Style:** raised red, cream 0.75rem bold text, 6px corners. Variants: dim (blush text), mint (success fill, ink text).
-- **Rank badge:** amber fill, ink text; reserved for rank 1.
+- **Rank badge:** a tiny letterboard tile (board fill, ink condensed caps, 2px sign-black frame, 3px corners) for every rank; rank 1 alone gets the amber fill. Used on ranked posters, ballot rows and the reveal standings.
 
 ### Cards / Containers
 - **Corner Style:** 10px.

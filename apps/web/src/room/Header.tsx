@@ -7,6 +7,7 @@ import { Marquee } from "../components/Marquee";
 import { toast } from "../components/Toasts";
 import { api } from "../lib/api";
 import { plural } from "../lib/format";
+import { ReactionDock } from "./bits";
 import { useRoom } from "./context";
 
 const PHASE_LABEL = {
@@ -191,6 +192,7 @@ export function RoomHeader({ compact = false, children }: { compact?: boolean; c
           {room.status === "lobby" ? <ShareButton /> : null}
           <LeaveButton />
           {children}
+          {room.status !== "lobby" ? <ReactionDock inline /> : null}
         </div>
         {!compact ? <Crew /> : null}
       </div>

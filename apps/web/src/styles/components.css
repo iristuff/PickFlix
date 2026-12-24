@@ -109,17 +109,27 @@
 }
 
 /* ---------------- Badges & chips ---------------- */
+/* A rank is a tiny letterboard tile in a black frame; only 1st gets the amber bulb. */
 .rank-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 9px;
-  border-radius: var(--r-sm);
-  background: var(--brass);
+  padding: 4px 8px 5px;
+  border-radius: 3px;
+  background: var(--board);
   color: var(--ink);
-  font-weight: 750;
+  box-shadow: 0 0 0 2px var(--frame);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
   font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   line-height: 1.1;
+}
+.rank-badge--first {
+  background: var(--brass);
 }
 .tone-brass { --tone: #f4b740; }
 .tone-rose { --tone: #e8a79f; }

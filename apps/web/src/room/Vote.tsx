@@ -1,5 +1,5 @@
 import { validateBallot, type Movie } from "@pickflix/shared";
-import { Reorder, useReducedMotion } from "motion/react";
+import { Reorder, useDragControls, useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowUp, CheckCircle2, GripVertical, Info, X, Check } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { MovieMeta, Poster } from "../components/bits";
@@ -10,6 +10,61 @@ import { RoomHeader } from "./Header";
 import { methodBlurb } from "./Settings";
 
 const ORD = ["1st", "2nd", "3rd", "4th", "5th"];
+
+/**
+ * One ballot row. Fine pointers drag the whole row; on touch only the grip starts a drag,
+ * so the rest of the row still scrolls the page. The ↑/↓ buttons work everywhere.
+ */
+function BallotItem({
+  id,
+  movie: m,
+  index: i,
+  count,
+  reduce,
+  onMove,
+  onRemove,
+}: {
+  id: number;
+  movie: Movie;
+  index: number;
+  count: number;
+  reduce: boolean;
+  onMove: (i: number, dir: -1 | 1) => void;
+  onRemove: (id: number) => void;
+}) {
+  const controls = useDragControls();
+  const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  return (
+    <Reorder.Item value={id} className="ballot__item" dragListener={!reduce && !coarse} dragControls={controls}>
+      <span className={`ballot__ord rank-badge ${i === 0 ? "rank-badge--first" : ""}`}>{ORD[i]}</span>
+      <Poster movie={m} size="w92" className="ballot__poster" />
+      <span className="ballot__title">{m.title}</span>
+      <span className="ballot__tools">
+        <button className="icon-btn" onClick={() => onMove(i, -1)} disabled={i === 0} aria-label={`Move ${m.title} up`}>
+          <ArrowUp />
+        </button>
+        <button className="icon-btn" onClick={() => onMove(i, 1)} disabled={i === count - 1} aria-label={`Move ${m.title} down`}>
+          <ArrowDown />
+        </button>
+        <button className="icon-btn" onClick={() => onRemove(id)} aria-label={`Remove ${m.title} from ballot`}>
+          <X />
+        </button>
+        {reduce ? null : (
+          <span
+            className="ballot__grip"
+            aria-hidden="true"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              controls.start(e);
+            }}
+          >
+            <GripVertical />
+          </span>
+        )}
+      </span>
+    </Reorder.Item>
+  );
+}
 
 export function Vote() {
   const { room, act, code, isHost, openMovie } = useRoom();
@@ -73,7 +128,7 @@ export function Vote() {
                   >
                     <Poster movie={m} />
                     {rank >= 0 ? (
-                      <span className="cand__rank rank-badge" aria-hidden="true">
+                      <span className={`cand__rank rank-badge ${rank === 0 ? "rank-badge--first" : ""}`} aria-hidden="true">
                         {ORD[rank]}
                       </span>
                     ) : null}
@@ -108,28 +163,16 @@ export function Vote() {
                 const m = byId.get(id);
                 if (!m) return null;
                 return (
-                  <Reorder.Item key={id} value={id} className="ballot__item" dragListener={!reduce}>
-                    <span className="ballot__ord rank-badge">{ORD[i]}</span>
-                    <Poster movie={m} size="w92" className="ballot__poster" />
-                    <span className="ballot__title">{m.title}</span>
-                    <span className="ballot__tools">
-                      <button className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${m.title} up`}>
-                        <ArrowUp />
-                      </button>
-                      <button
-                        className="icon-btn"
-                        onClick={() => move(i, 1)}
-                        disabled={i === draft.length - 1}
-                        aria-label={`Move ${m.title} down`}
-                      >
-                        <ArrowDown />
-                      </button>
-                      <button className="icon-btn" onClick={() => toggle(id)} aria-label={`Remove ${m.title} from ballot`}>
-                        <X />
-                      </button>
-                      <GripVertical className="ballot__grip" aria-hidden="true" />
-                    </span>
-                  </Reorder.Item>
+                  <BallotItem
+                    key={id}
+                    id={id}
+                    movie={m}
+                    index={i}
+                    count={draft.length}
+                    reduce={!!reduce}
+                    onMove={move}
+                    onRemove={toggle}
+                  />
                 );
               })}
             </Reorder.Group>

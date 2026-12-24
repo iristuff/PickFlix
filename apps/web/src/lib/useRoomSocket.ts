@@ -24,10 +24,37 @@ interface Options {
   onRematch: (code: string) => void;
 }
 
-function wsUrl(code: string, ticket: string): string {
-  const env = (import.meta.env.VITE_WS_ORIGIN as string | undefined)?.trim().replace(/\/$/, "");
-  const origin = env || `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}`;
+/** The socket URL: `VITE_WS_ORIGIN` in production (Render), else the page origin (Vite proxy in dev). */
+export function wsUrl(
+  code: string,
+  ticket: string,
+  envOrigin: string | undefined = import.meta.env.VITE_WS_ORIGIN as string | undefined,
+  page: Pick<Location, "protocol" | "host"> = location,
+): string {
+  const env = envOrigin?.trim().replace(/\/$/, "");
+  const origin = env || `${page.protocol === "https:" ? "wss:" : "ws:"}//${page.host}`;
   return `${origin}/api/rooms/${encodeURIComponent(code)}/ws?ticket=${encodeURIComponent(ticket)}`;
+}
+
+/** Exponential backoff from 0.6 s, capped at 15 s, plus up to 0.4 s of jitter. */
+export function reconnectDelay(attempt: number, random: () => number = Math.random): number {
+  return Math.min(15000, 600 * 2 ** attempt) + random() * 400;
+}
+
+/** Close codes the page has to act on; anything else is a blip worth retrying (null). */
+export function closeStatus(code: number): SocketStatus | null {
+  switch (code) {
+    case WS_CLOSE.UNAUTHENTICATED:
+      return "unauthenticated";
+    case WS_CLOSE.NOT_MEMBER:
+      return "not-member";
+    case WS_CLOSE.NOT_FOUND:
+      return "not-found";
+    case WS_CLOSE.KICKED:
+      return "kicked";
+    default:
+      return null;
+  }
 }
 
 /**
@@ -54,7 +81,7 @@ export function useRoomSocket({ code, enabled, onRematch }: Options) {
     const scheduleRetry = () => {
       if (disposed) return;
       setStatus("reconnecting");
-      const delay = Math.min(15000, 600 * 2 ** attempt) + Math.random() * 400;
+      const delay = reconnectDelay(attempt);
       attempt++;
       retryTimer = setTimeout(connect, delay);
     };
@@ -116,18 +143,9 @@ export function useRoomSocket({ code, enabled, onRematch }: Options) {
         pingTimer = null;
         if (wsRef.current === ws) wsRef.current = null;
         if (disposed) return;
-        switch (ev.code) {
-          case WS_CLOSE.UNAUTHENTICATED:
-            return setStatus("unauthenticated");
-          case WS_CLOSE.NOT_MEMBER:
-            return setStatus("not-member");
-          case WS_CLOSE.NOT_FOUND:
-            return setStatus("not-found");
-          case WS_CLOSE.KICKED:
-            return setStatus("kicked");
-          default:
-            return scheduleRetry();
-        }
+        const next = closeStatus(ev.code);
+        if (next) return setStatus(next);
+        return scheduleRetry();
       };
     }
 

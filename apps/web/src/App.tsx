@@ -2,9 +2,10 @@ import { lazy, Suspense } from "react";
 import { createBrowserRouter, Link, RouterProvider } from "react-router";
 import { Shell } from "./components/Shell";
 import { Empty } from "./components/bits";
+import { loadRoom } from "./lib/routes";
 import { HomePage } from "./pages/Home";
-import { RoomPage } from "./pages/Room";
 
+const RoomPage = lazy(() => loadRoom().then((m) => ({ default: m.RoomPage })));
 const MePage = lazy(() => import("./pages/Me").then((m) => ({ default: m.MePage })));
 const GroupPage = lazy(() => import("./pages/Group").then((m) => ({ default: m.GroupPage })));
 
@@ -30,7 +31,14 @@ const router = createBrowserRouter([
     element: <Shell />,
     children: [
       { path: "/", element: <HomePage /> },
-      { path: "/r/:code", element: <RoomPage /> },
+      {
+        path: "/r/:code",
+        element: (
+          <Lazy>
+            <RoomPage />
+          </Lazy>
+        ),
+      },
       {
         path: "/me",
         element: (

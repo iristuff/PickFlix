@@ -1,7 +1,7 @@
 import { REACTION_EMOJIS, type Member } from "@pickflix/shared";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SmilePlus, Timer, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Avatar } from "../components/bits";
 import type { Reaction } from "../lib/useRoomSocket";
 import { useRoom } from "./context";
@@ -81,11 +81,32 @@ export function ReactionLayer({ reactions }: { reactions: Reaction[] }) {
   );
 }
 
-export function ReactionDock() {
+/**
+ * The reaction button. In the lobby it floats in the action bar's left slot; in phases
+ * without a bottom bar (swipe, vote, reveal) it sits `inline` in the room header, with the
+ * tray dropping down under it, so it never covers content.
+ */
+export function ReactionDock({ inline = false }: { inline?: boolean }) {
   const { send } = useRoom();
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onDown = (e: PointerEvent) => {
+      if (inline && ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
+  }, [open, inline]);
+
   return (
-    <div className="dock" data-open={open}>
+    <div ref={ref} className={`dock ${inline ? "dock--inline" : "dock--float"}`} data-open={open}>
       {open ? (
         <div className="dock__tray" role="group" aria-label="Send a reaction">
           {REACTION_EMOJIS.map((e) => (
@@ -100,6 +121,7 @@ export function ReactionDock() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? "Close reactions" : "Open reactions"}
+        title="React"
       >
         {open ? <X /> : <SmilePlus />}
       </button>

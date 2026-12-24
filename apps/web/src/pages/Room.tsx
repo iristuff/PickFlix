@@ -1,21 +1,31 @@
 import { DisplayNameSchema, RoomCodeSchema } from "@pickflix/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ticket } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { MotionConfig } from "motion/react";
+import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Empty, Reel } from "../components/bits";
 import { Marquee } from "../components/Marquee";
 import { toast } from "../components/Toasts";
 import { api, ApiError, errorMessage } from "../lib/api";
 import { meKey, useGuestSignIn, useMe } from "../lib/session";
+import { whenIdle } from "../lib/routes";
 import { useRoomSocket } from "../lib/useRoomSocket";
 import { ReactionDock, ReactionLayer } from "../room/bits";
 import { RoomProvider } from "../room/context";
 import { Lobby } from "../room/Lobby";
 import { MovieSheet } from "../room/MovieSheet";
-import { Reveal } from "../room/Reveal";
-import { Swipe } from "../room/Swipe";
-import { Vote } from "../room/Vote";
+
+// Later phases load on demand; the lobby ships with the room page.
+const Swipe = lazy(() => import("../room/Swipe").then((m) => ({ default: m.Swipe })));
+const Vote = lazy(() => import("../room/Vote").then((m) => ({ default: m.Vote })));
+const Reveal = lazy(() => import("../room/Reveal").then((m) => ({ default: m.Reveal })));
+/** Warm the next phases while people sit in the lobby. */
+function prefetchPhases() {
+  void import("../room/Swipe");
+  void import("../room/Vote");
+  void import("../room/Reveal");
+}
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <div className="page gate">{children}</div>;
@@ -177,6 +187,10 @@ function LiveRoom({ code, onLostMembership }: { code: string; onLostMembership: 
   }, [phase]);
 
   useEffect(() => {
+    if (room) whenIdle(prefetchPhases);
+  }, [!!room]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
     if (room) document.title = `${room.settings.name} · PickFlix`;
     return () => {
       document.title = "PickFlix · pick a movie together";
@@ -196,19 +210,29 @@ function LiveRoom({ code, onLostMembership }: { code: string; onLostMembership: 
             <Reel /> Reconnecting…
           </p>
         ) : null}
-        {room.status === "lobby" ? <Lobby /> : null}
-        {room.status === "swiping" ? <Swipe /> : null}
-        {room.status === "voting" ? <Vote /> : null}
-        {room.status === "done" ? <Reveal /> : null}
+        <Suspense fallback={<Loading text="Changing reels…" />}>
+          {room.status === "lobby" ? <Lobby /> : null}
+          {room.status === "swiping" ? <Swipe /> : null}
+          {room.status === "voting" ? <Vote /> : null}
+          {room.status === "done" ? <Reveal /> : null}
+        </Suspense>
       </div>
       <ReactionLayer reactions={reactions} />
-      <ReactionDock />
+      {room.status === "lobby" ? <ReactionDock /> : null}
       <MovieSheet tmdbId={movie} onClose={() => setMovie(null)} />
     </RoomProvider>
   );
 }
 
 export function RoomPage() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <RoomRoute />
+    </MotionConfig>
+  );
+}
+
+function RoomRoute() {
   const params = useParams();
   const parsed = RoomCodeSchema.safeParse(params.code ?? "");
   const code = parsed.success ? parsed.data : null;

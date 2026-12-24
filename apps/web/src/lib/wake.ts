@@ -38,12 +38,16 @@ export const wake = {
   },
 };
 
+export function isWaking(): boolean {
+  return slow;
+}
+
 export function useIsWaking(): boolean {
   return useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => slow,
+    isWaking,
   );
 }

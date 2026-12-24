@@ -8,6 +8,7 @@ import { curtain } from "../components/Curtain";
 import { Marquee } from "../components/Marquee";
 import { toast } from "../components/Toasts";
 import { api, errorMessage } from "../lib/api";
+import { loadRoom, whenIdle } from "../lib/routes";
 import { useGuestSignIn, useMe } from "../lib/session";
 
 const STEPS = [
@@ -66,6 +67,9 @@ export function HomePage() {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
+
+  // Rooms start here: have the room page ready before anyone presses Start.
+  useEffect(() => whenIdle(() => void loadRoom()), []);
   const [codeError, setCodeError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"create" | "join" | null>(null);
 

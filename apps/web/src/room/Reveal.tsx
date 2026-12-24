@@ -9,6 +9,7 @@ import { toast } from "../components/Toasts";
 import { api, errorMessage } from "../lib/api";
 import { plural } from "../lib/format";
 import { useRoom } from "./context";
+import { ReactionDock } from "./bits";
 import { RoomName } from "./Header";
 
 /* ---------------- How it won ---------------- */
@@ -91,7 +92,7 @@ function Standings({ results, byId }: { results: RoomResults; byId: Map<number, 
         const firsts = s.rankCounts[0] ?? 0;
         return (
           <li key={s.tmdbId} className="standing" data-winner={s.position === 1}>
-            <span className="standing__pos display">{s.position}</span>
+            <span className={`standing__pos rank-badge ${s.position === 1 ? "rank-badge--first" : ""}`}>{s.position}</span>
             <Poster movie={m} size="w92" className="standing__poster" />
             <div className="standing__main">
               <p className="standing__title">{m.title}</p>
@@ -208,6 +209,7 @@ export function Reveal() {
 
       <div className="reveal__room">
         <RoomName as="p" />
+        <ReactionDock inline />
       </div>
 
       <div className="reveal__details">

@@ -37,10 +37,10 @@ npm run build -w @pickflix/web              # -> apps/web/dist
 - `AddMovies.tsx`: Search (debounced), Like these (`for-room`), Trending, Filters (genres, max runtime, any/all members' services).
 - `Settings.tsx`: host house rules (method, ranks, swipe round + shortlist, timers, picks per person, hide watched, region) and a read-only summary for members.
 - `Swipe.tsx`: draggable card (Motion), Nope/Yep buttons, ←/→ keys, crew progress, host "Skip to voting".
-- `Vote.tsx`: tap posters to rank, reorder by drag (Motion `Reorder`) or the ↑/↓ buttons, resubmit until close, timer, who voted, host "Close voting now".
+- `Vote.tsx`: tap posters to rank, reorder by drag (Motion `Reorder`: the whole row on fine pointers, the grip on touch) or the ↑/↓ buttons, resubmit until close, timer, who voted, host "Close voting now". Rank badges are letterboard tiles; 1st is amber.
 - `Reveal.tsx`: film backdrop with a one-shot projector fade, poster, winner title, providers + JustWatch, “Where to watch & trailer”, watched toggle, and share. Then standings with tie-break text, how it won (points explainer, or a runoff round stepper), the swipe tally, and rematch (host, with carry-over toggle) or a link to the next room.
 - `MovieSheet.tsx`: native `<dialog>` with backdrop, click-to-play trailer (youtube-nocookie), tagline, director, overview, add/remove, where to watch (stream/free/rent/buy) + JustWatch link, cast.
-- `bits.tsx`: countdown, crew progress, reactions (floating bursts + dock).
+- `bits.tsx`: countdown, crew progress, reactions (floating bursts + dock). The dock floats in the action bar's left slot only in the lobby; elsewhere it renders `inline` (room header actions in swipe/vote, beside the room name on the reveal) with a drop-down tray.
 
 Socket: `lib/useRoomSocket.ts`. Gets a ticket on every (re)connect, uses exponential backoff with jitter (max 15 s), pings every 25 s, and reconnects immediately on `online`/`visibilitychange`. Close codes 4001/4003/4004/4009 map to statuses that the page handles: re-auth, back to the gate, "room is gone", "you got bounced". The `rematch` event navigates to the new code. The page scrolls to the top on every phase change.
 
@@ -66,12 +66,12 @@ A popcorn bucket whose stripes are vote bars: amber popcorn, letterboard-white b
 
 - **Screening Room (2026-12-22):** Checked with the local API, real TMDB artwork, and two Chrome sessions at 1440×900 and 390×844. Covered guest room creation, joining by code, search and live pool updates, swiping, populated and submitted ballots, reveal, the details sheet, watched history, refresh/rejoin, rematch, and the mobile crew page. Also checked the Home layout at 320px, both local fonts, and reduced motion on the reveal.
 - **Marquee follow-up:** Chrome confirmed that both light rows move, keyboard Pause/Resume works, offscreen animation pauses, and reduced motion leaves the bulbs steady. The Join room button remains on screen at 320×720. The final web production build passed.
+- **Finish pass (2026-12-23):** In Chrome at 342×741 and in a 1440×900 frame against the local API and real TMDB data: the vote screen with the reaction button in the header (tray opens, Escape closes), ranked ballot rows with letterboard badges, a touch-pointer drag on the grip moving 3rd to 1st, lock-in to the reveal with letterboard standings, no horizontal overflow, no console errors. Typecheck, 51 tests and the production build pass. Not re-checked: swipe at desktop width (same header component).
 - **Original rebuild baseline:** Also covered trending and suggestions, name rerolls, reactions, kicking, late/unknown room codes, and wider TV layouts. Those are historical checks, not a claim that every case was repeated in the redesign.
 
 ## Known gaps / ideas
 
-- Main JS chunk is ~623 kB raw / ~198 kB gzip (React, Router, Query, Motion). `/me` and the group page are lazy. Next step: lazy-load the room phases or split Motion into its own chunk.
-- No unit tests in web yet (the `test` script is wired to vitest).
-- Ballot reordering by drag uses pointer events. On touch, use the ↑/↓ buttons; the drag handle is hidden.
+- Main JS chunk is ~460 kB raw / ~143 kB gzip (React, Router, Query, Zod via shared). The room page (with Motion) is its own chunk, prefetched while Home is idle; Swipe, Vote and Reveal are lazy and prefetched in the lobby; `/me` and the group page are lazy.
+- Unit tests cover `lib/` (format, wake, socket helpers). No component tests yet (would need jsdom + Testing Library).
 - The region list in settings and profile is a short hard-coded list (plus the current value). A `/meta/regions` endpoint would fix that.
 - The "seen by" marker depends on `PoolEntry.watchedBy`. Marking watched elsewhere doesn't push a room update until the next room event.

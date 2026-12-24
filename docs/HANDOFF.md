@@ -1,6 +1,6 @@
 # PickFlix rebuild: handoff
 
-For the next session or teammate picking this up. Last updated 2026-12-22.
+For the next session or teammate picking this up. Last updated 2026-12-23.
 
 ## Where things are
 
@@ -11,7 +11,7 @@ For the next session or teammate picking this up. Last updated 2026-12-22.
 |---|---|
 | `packages/shared` | ✅ Done. Contract types and Zod schemas, `countBorda`/`countRunoff`/`shortlistFromSwipes`, `funRoomName`/`rematchName`. 14 unit tests. |
 | `apps/server` | ✅ Done. Every endpoint in `docs/API.md`, WebSockets with presence, reactions and tickets, phase timers, magic links with guest→account merge, history and stats. 16 integration tests (real HTTP + WS against `pickflix_test`). Production build verified. Smoke-tested against real TMDB. |
-| `apps/web` | ✅ Redesigned as **Cinema Red Marquee**: home, the theatre curtain on Start a room, the live room through every phase, profile and crew pages. Verified in a two-browser run (desktop and phone) against the local API and real TMDB data. Design and verification notes: [`apps/web/HANDOFF.md`](../apps/web/HANDOFF.md). |
+| `apps/web` | ✅ Redesigned as **Cinema Red Marquee**: home, the theatre curtain on Start a room, the live room through every phase, profile and crew pages. 2026-12-23 finish pass: reaction button moved into the room header, letterboard rank badges, grip drag on touch ballots, room code-split, 21 unit tests. Design and verification notes: [`apps/web/HANDOFF.md`](../apps/web/HANDOFF.md). |
 | Deploy | 📝 Config written (`render.yaml`, README "Deploy"), never deployed. |
 
 ## Decisions the user made (don't relitigate)
@@ -43,10 +43,17 @@ For the next session or teammate picking this up. Last updated 2026-12-22.
 
 ## Next steps
 
-1. **Design leftovers** (from the 2026-12-22 finish review): the floating reaction button still overlaps content on screens without a bottom bar (swipe, reveal); give it a slot in the room header. The letterboard could carry further into room headings and rank badges. Design options and earlier rounds are on the user's design canvas: https://claude.ai/artifact/Najifj8yVQMU7LQj347XX9.
-2. Web gaps: no web unit tests yet; main bundle ~623 kB (~198 kB gzipped), so code-split the room phases; ballot reordering on touch uses ↑/↓ buttons.
-3. Deploy: Neon → Render (Blueprint) → Vercel (root `apps/web`, `VITE_WS_ORIGIN`, real Render host in `apps/web/vercel.json`). **`apps/web/vercel.json` has a placeholder Render host (`pickflix-api.onrender.com`): replace it with the real one.** Then test magic links with `RESEND_API_KEY` set.
-4. Do not merge `rebuild` into `main` or push unless the user asks.
+1. **Deploy** (needs the user's Neon, Render and Vercel accounts): Neon → Render (Blueprint) → Vercel (root `apps/web`, `VITE_WS_ORIGIN`, real Render host in `apps/web/vercel.json`). **`apps/web/vercel.json` has a placeholder Render host (`pickflix-api.onrender.com`): replace it with the real one.** Then test magic links with `RESEND_API_KEY` set, and add the live link to the user's interview talking points doc (https://claude.ai/artifact/3THbVmCCmkxgVwzPXyjxB7).
+2. Do not merge `rebuild` into `main` or push unless the user asks.
+3. Optional polish: component tests for the room phases (needs jsdom + Testing Library); a `/meta/regions` endpoint; the main chunk is still ~460 kB raw (~143 kB gzip), mostly React, Router, Query and Zod.
+
+### Done 2026-12-23 (from the 2026-12-22 finish review)
+
+- The reaction button no longer floats over content. In the lobby it keeps its slot in the action bar; in swipe and vote it sits at the end of the room header's actions; on the reveal it sits by the room name. Its tray drops down under it and closes on Escape or an outside tap (`ReactionDock inline` in `room/bits.tsx`).
+- Rank badges and the reveal's standing positions are small letterboard tiles in a black frame; only 1st is amber (DESIGN.md's One Bulb Rule).
+- Ballot rows can be dragged on touch by the grip (Motion `useDragControls`); the rest of the row still scrolls the page. Small phones get tighter ballot rows (no poster under 420 px, titles wrap to two lines).
+- The room page and Motion load as their own chunk (prefetched while Home is idle); Swipe, Vote and Reveal load on demand (prefetched in the lobby). Main chunk 623 → 460 kB raw, 198 → 143 kB gzip.
+- First web unit tests (Vitest, 21): `lib/format`, `lib/wake`, and the socket's backoff, close-code mapping and URL (pulled out of `useRoomSocket` as pure functions).
 
 ## Loose ends / notes
 
